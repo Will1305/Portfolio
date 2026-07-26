@@ -204,18 +204,33 @@ footer {
     color: #00d2ff;
 }
 
+/* Centralização do bloco do título "CONTATO", QR Code e Formulário */
 .footer-left-wrapper {
     flex: 1.4;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Centraliza o título "CONTATO" em relação ao card */
+    text-align: center;
 }
 
 .footer-left {
     display: flex;
-    align-items: flex-start;
-    gap: 40px;
+    flex-direction: column; /* Organiza o QR Code e o Formulário em coluna centralizada */
+    align-items: center;
+    gap: 30px;
     background: rgba(255, 255, 255, 0.02);
     padding: 30px;
     border-radius: 16px;
     border: 1px solid rgba(255, 255, 255, 0.05);
+    width: 100%;
+    max-width: 500px; /* Garante uma largura elegante e proporcional para o bloco */
+    margin: 0 auto;
+}
+
+.contact-form {
+    width: 100%; /* Faz os campos preencherem o card centralizado */
+    display: flex;
+    flex-direction: column;
 }
 
 .qr-code {
@@ -360,13 +375,19 @@ footer {
         max-width: 100% !important;
         overflow-x: hidden;
     }
+   .footer-left-wrapper {
+        width: 100%;
+        align-items: center !important;
+    }
+
     .footer-left {
-        flex-direction: column;
-        align-items: center;
+        align-items: center !important;
+        width: 100% !important;
         padding: 20px;
     }
-    .contact-form {
-        width: 100%;
+
+    .qr-container {
+        align-items: center !important;
     }
     .footer-right {
         border-left: none;
