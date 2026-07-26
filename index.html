@@ -9,6 +9,75 @@
     <!-- Vinculando exclusivamente o arquivo CSS unificado -->
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/png" href="favicon.png">
+
+    <style>
+        /* Estilos do Menu Mobile Hambúrguer */
+        .mobile-menu-btn {
+            display: none;
+            background: transparent;
+            border: none;
+            color: #00d2ff;
+            font-size: 24px;
+            cursor: pointer;
+            outline: none;
+            z-index: 1001;
+            transition: transform 0.3s ease;
+        }
+
+        @media (max-width: 900px) {
+            header {
+                flex-direction: row !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                padding: 15px 5% !important;
+                position: relative;
+            }
+
+            .mobile-menu-btn {
+                display: block; /* Aparece apenas no Mobile/Tablet */
+            }
+
+            nav {
+                display: none; /* Esconde o menu padrão no mobile */
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: rgba(2, 12, 27, 0.95);
+                backdrop-filter: blur(15px);
+                -webkit-backdrop-filter: blur(15px);
+                flex-direction: column;
+                padding: 20px 0;
+                border-bottom: 1px solid rgba(0, 210, 255, 0.2);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+                z-index: 1000;
+            }
+
+            nav.active {
+                display: flex; /* Exibe o menu quando ativo */
+                animation: slideDown 0.3s ease forwards;
+            }
+
+            nav a {
+                margin: 12px 0 !important;
+                font-size: 14px !important;
+                text-align: center;
+                display: block;
+                width: 100%;
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -16,14 +85,21 @@
         <a href="index.html" class="brand-logo">
             <i class="fas fa-eye"></i>
         </a>
-        <nav>
-    <a href="index.html" style="color: #00d2ff; opacity: 1;">Início</a>
-    <a href="sobre.html">Sobre</a>
-    <a href="servicos.html">Serviços</a>
-    <a href="portfolio.html">Portfólio</a> <!-- Novo Link -->
-    <a href="musica.html">Minha Essência</a>
-    <a href="#contato">Contato</a>
-	</nav>
+
+        <!-- Botão Hambúrguer (Mobile) -->
+        <button class="mobile-menu-btn" id="menuToggle" aria-label="Abrir Menu">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Navegação Principal -->
+        <nav id="navMenu">
+            <a href="index.html" style="color: #00d2ff; opacity: 1;">Início</a>
+            <a href="sobre.html">Sobre</a>
+            <a href="servicos.html">Serviços</a>
+            <a href="portfolio.html">Portfólio</a>
+            <a href="musica.html">Minha Essência</a>
+            <a href="#contato">Contato</a>
+        </nav>
     </header>
 
     <main>
@@ -96,5 +172,34 @@
             </div>
         </div>
     </footer>
+
+    <!-- Lógica JS para Abrir/Fechar o Menu Mobile -->
+    <script>
+        const menuToggle = document.getElementById('menuToggle');
+        const navMenu = document.getElementById('navMenu');
+        const icon = menuToggle.querySelector('i');
+
+        menuToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            
+            // Alterna o ícone entre 'três barras' e 'X'
+            if (navMenu.classList.contains('active')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-xmark');
+            } else {
+                icon.classList.remove('fa-xmark');
+                icon.classList.add('fa-bars');
+            }
+        });
+
+        // Fecha o menu ao clicar em qualquer link
+        document.querySelectorAll('#navMenu a').forEach(link => {
+            link.addEventListener('click', () => {
+                navMenu.classList.remove('active');
+                icon.classList.remove('fa-xmark');
+                icon.classList.add('fa-bars');
+            });
+        });
+    </script>
 </body>
 </html>
