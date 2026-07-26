@@ -5,143 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="favicon.png">
     <title>Sobre Mim - William Alves</title>
-    <!-- Font Awesome para os Ícones -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Vinculando o arquivo CSS unificado -->
     <link rel="stylesheet" href="style.css">
-    <style>
-        /* Estilos específicos para organizar a estrutura da página Sobre */
-        .about-page-container {
-            max-width: 1000px;
-            margin: 60px auto;
-            padding: 0 4%;
-            display: flex;
-            flex-direction: column;
-            gap: 50px;
-        }
-
-        .about-hero {
-            display: flex;
-            align-items: center;
-            gap: 50px;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            padding: 40px;
-            border-radius: 20px;
-            backdrop-filter: blur(10px);
-        }
-
-        .about-photo {
-            width: 200px;
-            height: 200px;
-            border-radius: 50%;
-            padding: 4px;
-            background: linear-gradient(135deg, #00d2ff, #0066ff);
-            box-shadow: 0 0 30px rgba(0, 210, 255, 0.3);
-            flex-shrink: 0;
-        }
-
-        .about-photo img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 50%;
-        }
-
-        .about-intro-text h1 {
-            font-size: 32px;
-            color: #ffffff;
-            margin-bottom: 10px;
-        }
-
-        .about-intro-text h2 {
-            font-size: 18px;
-            color: #00d2ff;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            font-weight: 600;
-            margin-bottom: 15px;
-        }
-
-        .about-intro-text p {
-            color: #cbd5e1;
-            line-height: 1.8;
-            text-align: justify;
-        }
-
-        .cv-section-title {
-            font-size: 22px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #ffffff;
-            border-left: 4px solid #00d2ff;
-            padding-left: 15px;
-            margin-bottom: 30px;
-        }
-
-        .skills-timeline {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 25px;
-        }
-
-        .skill-item {
-            background: rgba(255, 255, 255, 0.01);
-            border: 1px solid rgba(255, 255, 255, 0.03);
-            padding: 25px;
-            border-radius: 12px;
-            display: flex;
-            gap: 20px;
-            align-items: flex-start;
-            transition: transform 0.3s ease;
-        }
-
-        .skill-item:hover {
-            transform: translateY(-3px);
-            border-color: rgba(0, 210, 255, 0.2);
-            background: rgba(0, 210, 255, 0.01);
-        }
-
-        .skill-icon {
-            font-size: 24px;
-            color: #00d2ff;
-            background: rgba(0, 210, 255, 0.1);
-            width: 50px;
-            height: 50px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .skill-info h3 {
-            font-size: 18px;
-            color: #ffffff;
-            margin-bottom: 8px;
-        }
-
-        .skill-info p {
-            color: #94a3b8;
-            font-size: 14px;
-            line-height: 1.6;
-            text-align: justify;
-        }
-
-        @media (max-width: 768px) {
-            .about-hero {
-                flex-direction: column;
-                text-align: center;
-                padding: 30px 20px;
-            }
-            .about-intro-text p {
-                text-align: center;
-            }
-            .skills-timeline {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
 </head>
 <body>
 
@@ -150,15 +15,13 @@
             <i class="fas fa-eye"></i>
         </a>
 
-        <!-- Botão Hambúrguer (Mobile) -->
         <button class="mobile-menu-btn" id="menuToggle" aria-label="Abrir Menu">
             <i class="fas fa-bars"></i>
         </button>
 
-        <!-- Navegação Principal -->
         <nav id="navMenu">
             <a href="index.html">Início</a>
-            <a href="sobre.html" style="color: #00d2ff; opacity: 1;">Sobre</a>
+            <a href="sobre.html" class="active-link">Sobre</a>
             <a href="servicos.html">Serviços</a>
             <a href="portfolio.html">Portfólio</a>
             <a href="musica.html">Minha Essência</a>
@@ -167,8 +30,6 @@
     </header>
 
     <main class="about-page-container">
-        
-        <!-- Bloco Perfil Resumido -->
         <section class="about-hero">
             <div class="about-photo">
                 <img src="Will.jpeg" alt="William Alves">
@@ -182,13 +43,9 @@
             </div>
         </section>
 
-        <!-- Detalhamento de Especialidades -->
         <section class="about-details">
             <h2 class="cv-section-title">Serviços e Especialidades</h2>
-            
             <div class="skills-timeline">
-                
-                <!-- Serviço 1 -->
                 <div class="skill-item">
                     <div class="skill-icon"><i class="fas fa-cash-register"></i></div>
                     <div class="skill-info">
@@ -197,7 +54,6 @@
                     </div>
                 </div>
 
-                <!-- Serviço 2 -->
                 <div class="skill-item">
                     <div class="skill-icon"><i class="fas fa-shopping-bag"></i></div>
                     <div class="skill-info">
@@ -206,7 +62,6 @@
                     </div>
                 </div>
 
-                <!-- Serviço 3 -->
                 <div class="skill-item">
                     <div class="skill-icon"><i class="fas fa-chart-line"></i></div>
                     <div class="skill-info">
@@ -215,7 +70,6 @@
                     </div>
                 </div>
 
-                <!-- Serviço 4 -->
                 <div class="skill-item">
                     <div class="skill-icon"><i class="fas fa-laptop-code"></i></div>
                     <div class="skill-info">
@@ -224,7 +78,6 @@
                     </div>
                 </div>
 
-                <!-- Serviço 5 -->
                 <div class="skill-item">
                     <div class="skill-icon"><i class="fas fa-tools"></i></div>
                     <div class="skill-info">
@@ -233,7 +86,6 @@
                     </div>
                 </div>
 
-                <!-- Serviço 6 -->
                 <div class="skill-item">
                     <div class="skill-icon"><i class="fas fa-wind"></i></div>
                     <div class="skill-info">
@@ -242,7 +94,6 @@
                     </div>
                 </div>
 
-                <!-- Serviço 7 -->
                 <div class="skill-item">
                     <div class="skill-icon"><i class="fas fa-headset"></i></div>
                     <div class="skill-info">
@@ -251,7 +102,6 @@
                     </div>
                 </div>
 
-                <!-- Serviço 8 -->
                 <div class="skill-item">
                     <div class="skill-icon"><i class="fas fa-image"></i></div>
                     <div class="skill-info">
@@ -259,13 +109,10 @@
                         <p>Desenvolvimento de materiais visuais objetivos, como banners para sites e posts estruturados para mídias sociais, adequados à identidade visual da sua marca.</p>
                     </div>
                 </div>
-
             </div>
         </section>
-
     </main>
 
-    <!-- Rodapé estruturado com âncora id="contato" -->
     <footer id="contato">
         <div class="footer-container">
             <div class="footer-left-wrapper">
@@ -308,7 +155,7 @@
                 </div>
                 <div class="contact-info">
                     <i class="fab fa-linkedin-in"></i>
-                    <a href="https://linkedin.com/in/" target="_blank">linkedin.com/in/william-alves</a>
+                    <a href="https://linkedin.com/in/william-alves" target="_blank">linkedin.com/in/william-alves</a>
                 </div>
                 <div class="contact-info">
                     <i class="fas fa-map-marker-alt"></i>
@@ -318,35 +165,6 @@
         </div>
     </footer>
 
-    <!-- Lógica JS Unificada para o Menu Mobile -->
-    <script>
-        const menuToggle = document.getElementById('menuToggle');
-        const navMenu = document.getElementById('navMenu');
-
-        if (menuToggle && navMenu) {
-            const icon = menuToggle.querySelector('i');
-
-            menuToggle.addEventListener('click', () => {
-                navMenu.classList.toggle('active');
-                
-                if (navMenu.classList.contains('active')) {
-                    icon.classList.remove('fa-bars');
-                    icon.classList.add('fa-xmark');
-                } else {
-                    icon.classList.remove('fa-xmark');
-                    icon.classList.add('fa-bars');
-                }
-            });
-
-            // Fecha o menu ao clicar em qualquer link
-            document.querySelectorAll('#navMenu a').forEach(link => {
-                link.addEventListener('click', () => {
-                    navMenu.classList.remove('active');
-                    icon.classList.remove('fa-xmark');
-                    icon.classList.add('fa-bars');
-                });
-            });
-        }
-    </script>
+    <script src="script.js"></script>
 </body>
 </html>

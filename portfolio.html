@@ -5,234 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="favicon.png">
     <title>Portfólio - William Alves</title>
-    <!-- Font Awesome para os Ícones -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Vinculando o arquivo CSS unificado -->
     <link rel="stylesheet" href="style.css">
-    <style>
-        /* Estilos exclusivos para a Galeria de Artes */
-        .portfolio-container {
-            max-width: 1200px;
-            margin: 60px auto;
-            padding: 0 4%;
-            display: flex;
-            flex-direction: column;
-            gap: 40px;
-        }
-
-        .portfolio-intro {
-            text-align: center;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .portfolio-intro h1 {
-            font-size: 36px;
-            color: #ffffff;
-            margin-bottom: 15px;
-            font-weight: 700;
-        }
-
-        .portfolio-intro p {
-            color: #94a3b8;
-            font-size: 16px;
-            line-height: 1.6;
-        }
-
-        /* Controles do Filtro Interativo */
-        .portfolio-filters {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .filter-btn {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #94a3b8;
-            padding: 12px 24px;
-            border-radius: 30px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            transition: all 0.3s ease;
-        }
-
-        .filter-btn:hover {
-            border-color: rgba(0, 210, 255, 0.4);
-            color: #ffffff;
-            background: rgba(0, 210, 255, 0.05);
-        }
-
-        .filter-btn.active {
-            background: rgba(0, 210, 255, 0.1);
-            border-color: #00d2ff;
-            color: #00d2ff;
-            box-shadow: 0 0 15px rgba(0, 210, 255, 0.2);
-        }
-
-        .portfolio-section {
-            display: block;
-            animation: fadeIn 0.5s ease forwards;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .section-title {
-            font-size: 22px;
-            color: #00d2ff;
-            margin-bottom: 25px;
-            font-weight: 600;
-            border-left: 4px solid #00d2ff;
-            padding-left: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        /* Grid para Artes Quadradas */
-        .grid-squares {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 25px;
-        }
-
-        /* Grid para Banners Largos */
-        .grid-banners {
-            display: flex;
-            flex-direction: column;
-            gap: 30px;
-        }
-
-        .art-card {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 16px;
-            overflow: hidden;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            transition: all 0.3s ease;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .art-card:hover {
-            transform: translateY(-5px);
-            border-color: rgba(0, 210, 255, 0.3);
-            box-shadow: 0 10px 30px rgba(0, 210, 255, 0.1);
-        }
-
-        .art-thumb {
-            width: 100%;
-            background: rgba(0, 0, 0, 0.2);
-            position: relative;
-            display: block;
-        }
-
-        .art-thumb img {
-            width: 100%;
-            height: auto;
-            display: block;
-            transition: transform 0.5s ease;
-        }
-
-        .art-card:hover .art-thumb img {
-            transform: scale(1.03);
-        }
-
-        .art-info {
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .art-info h2 {
-            font-size: 18px;
-            color: #ffffff;
-            font-weight: 600;
-        }
-
-        .art-info p {
-            color: #94a3b8;
-            font-size: 14px;
-            line-height: 1.5;
-        }
-
-        .art-tag {
-            align-self: flex-start;
-            background: rgba(0, 210, 255, 0.08);
-            color: #00d2ff;
-            font-size: 11px;
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 20px;
-            text-transform: uppercase;
-            border: 1px solid rgba(0, 210, 255, 0.1);
-            margin-top: 5px;
-        }
-
-        @media (max-width: 768px) {
-            .portfolio-container {
-                margin: 30px auto;
-                gap: 25px;
-            }
-
-            .portfolio-intro h1 {
-                font-size: 28px;
-            }
-
-            .portfolio-intro p {
-                font-size: 14px;
-            }
-
-            .portfolio-filters {
-                gap: 8px;
-            }
-
-            .filter-btn {
-                padding: 10px 18px;
-                font-size: 13px;
-                flex-grow: 1;
-                justify-content: center;
-            }
-
-            .section-title {
-                font-size: 18px;
-                margin-bottom: 15px;
-            }
-
-            .art-info {
-                padding: 15px;
-            }
-
-            .art-info h2 {
-                font-size: 16px;
-            }
-
-            .art-info p {
-                font-size: 13px;
-            }
-
-            .grid-squares {
-                grid-template-columns: 1fr;
-                gap: 15px;
-            }
-
-            .grid-banners {
-                gap: 15px;
-            }
-        }
-    </style>
 </head>
 <body>
 
@@ -241,30 +15,26 @@
             <i class="fas fa-eye"></i>
         </a>
 
-        <!-- Botão Hambúrguer (Mobile) -->
         <button class="mobile-menu-btn" id="menuToggle" aria-label="Abrir Menu">
             <i class="fas fa-bars"></i>
         </button>
 
-        <!-- Navegação Principal -->
         <nav id="navMenu">
             <a href="index.html">Início</a>
             <a href="sobre.html">Sobre</a>
             <a href="servicos.html">Serviços</a>
-            <a href="portfolio.html" style="color: #00d2ff; opacity: 1;">Portfólio</a>
+            <a href="portfolio.html" class="active-link">Portfólio</a>
             <a href="musica.html">Minha Essência</a>
             <a href="#contato">Contato</a>
         </nav>
     </header>
 
     <main class="portfolio-container">
-        
         <section class="portfolio-intro">
             <h1>Portfólio de Comunicação Visual</h1>
             <p>Desenvolvimento de layouts e peças publicitárias integradas para e-commerce e sites corporativos.</p>
         </section>
 
-        <!-- Barra de Botões Interativos -->
         <div class="portfolio-filters">
             <button class="filter-btn active" onclick="filterPortfolio('todos', this)">
                 <i class="fas fa-th-large"></i> Ver Todos
@@ -277,11 +47,9 @@
             </button>
         </div>
 
-        <!-- SEÇÃO 1: FORMATO MOBILE (QUADRADAS) -->
         <section id="sec-mobile" class="portfolio-section">
             <h2 class="section-title">Formatos Mobile / Redes Sociais</h2>
             <div class="grid-squares">
-                
                 <div class="art-card">
                     <div class="art-thumb"><img src="Port15.jpg" alt="Campanha Volta às Aulas 2025 - Mobile"></div>
                     <div class="art-info">
@@ -326,15 +94,12 @@
                         <span class="art-tag">Mobile Layout</span>
                     </div>
                 </div>
-
             </div>
         </section>
 
-        <!-- SEÇÃO 2: BANNERS DESKTOP (LARGOS) -->
         <section id="sec-desktop" class="portfolio-section">
             <h2 class="section-title">Banners de Destaque (Desktop)</h2>
             <div class="grid-banners">
-                
                 <div class="art-card">
                     <div class="art-thumb"><img src="Port16.jpg" alt="Banner Desktop Volta às Aulas 2025"></div>
                     <div class="art-info">
@@ -379,10 +144,8 @@
                         <span class="art-tag">Desktop Banner</span>
                     </div>
                 </div>
-
             </div>
         </section>
-
     </main>
 
     <footer id="contato">
@@ -427,7 +190,7 @@
                 </div>
                 <div class="contact-info">
                     <i class="fab fa-linkedin-in"></i>
-                    <a href="https://linkedin.com/in/" target="_blank">linkedin.com/in/william-alves</a>
+                    <a href="https://linkedin.com/in/william-alves" target="_blank">linkedin.com/in/william-alves</a>
                 </div>
                 <div class="contact-info">
                     <i class="fas fa-map-marker-alt"></i>
@@ -437,18 +200,14 @@
         </div>
     </footer>
 
-    <!-- Script para controlar a troca de visualização -->
     <script>
         function filterPortfolio(category, btnElement) {
             const mobileSection = document.getElementById('sec-mobile');
             const desktopSection = document.getElementById('sec-desktop');
-            
             const buttons = document.querySelectorAll('.filter-btn');
-            buttons.forEach(btn => btn.classList.remove('active'));
             
-            if (btnElement) {
-                btnElement.classList.add('active');
-            }
+            buttons.forEach(btn => btn.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
 
             if (category === 'todos') {
                 mobileSection.style.display = 'block';
@@ -462,37 +221,6 @@
             }
         }
     </script>
-
-    <!-- Lógica JS Unificada para o Menu Mobile -->
-    <script>
-        const menuToggle = document.getElementById('menuToggle');
-        const navMenu = document.getElementById('navMenu');
-
-        if (menuToggle && navMenu) {
-            const icon = menuToggle.querySelector('i');
-
-            menuToggle.addEventListener('click', () => {
-                navMenu.classList.toggle('active');
-                
-                if (navMenu.classList.contains('active')) {
-                    icon.classList.remove('fa-bars');
-                    icon.classList.add('fa-xmark');
-                } else {
-                    icon.classList.remove('fa-xmark');
-                    icon.classList.add('fa-bars');
-                }
-            });
-
-            // Fecha o menu ao clicar em qualquer link
-            document.querySelectorAll('#navMenu a').forEach(link => {
-                link.addEventListener('click', () => {
-                    navMenu.classList.remove('active');
-                    icon.classList.remove('fa-xmark');
-                    icon.classList.add('fa-bars');
-                });
-            });
-        }
-    </script>
-
+    <script src="script.js"></script>
 </body>
 </html>

@@ -3,329 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Música - William Alves</title>
-    <!-- Font Awesome para os Ícones -->
+    <title>Minha Essência - William Alves</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Arquivo CSS unificado do site -->
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/png" href="favicon.png">
-    
-    <style>
-        /* Ajuste do layout para ocupar a largura total */
-        main.full-width-container {
-            display: block;
-            max-width: 1300px;
-            margin: 40px auto;
-            padding: 0 8%;
-        }
-
-        .music-page-title {
-            font-size: 32px;
-            font-weight: 700;
-            color: #ffffff;
-            margin-bottom: 20px;
-            letter-spacing: -0.5px;
-        }
-
-        .music-intro-quote {
-            background: rgba(0, 210, 255, 0.03);
-            border-left: 4px solid #00d2ff;
-            padding: 20px 25px;
-            border-radius: 0 12px 12px 0;
-            margin-bottom: 35px;
-            font-size: 18px;
-            line-height: 1.7;
-            color: #e2e8f0;
-            font-style: italic;
-            text-align: left;
-        }
-
-        /* Botões de Filtro */
-        .music-filter-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 45px;
-        }
-
-        .filter-btn {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #94a3b8;
-            padding: 10px 24px;
-            border-radius: 30px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            transition: all 0.3s ease;
-            outline: none;
-        }
-
-        .filter-btn:hover {
-            border-color: rgba(0, 210, 255, 0.5);
-            color: #ffffff;
-            transform: translateY(-2px);
-        }
-
-        .filter-btn.active {
-            background: rgba(0, 210, 255, 0.1);
-            border-color: #00d2ff;
-            color: #00d2ff;
-            box-shadow: 0 0 15px rgba(0, 210, 255, 0.25);
-        }
-
-        .music-section-title {
-            font-size: 22px;
-            color: #00d2ff;
-            margin: 40px 0 25px 0;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            padding-bottom: 12px;
-        }
-
-        .music-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 25px;
-            margin-bottom: 25px;
-        }
-
-        .music-card {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 14px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            transition: all 0.3s ease;
-            backdrop-filter: blur(10px);
-            position: relative;
-            text-decoration: none;
-            color: inherit;
-        }
-
-        .music-card:hover {
-            transform: translateY(-6px);
-            border-color: rgba(0, 210, 255, 0.4);
-            box-shadow: 0 10px 30px rgba(0, 210, 255, 0.18);
-        }
-
-        .music-card-img {
-            width: 100%;
-            aspect-ratio: 1 / 1;
-            object-fit: cover;
-            background: rgba(15, 23, 42, 0.8);
-            display: block;
-        }
-
-        .music-card-info {
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .music-card-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: #ffffff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .music-card-subtitle {
-            font-size: 13px;
-            color: #94a3b8;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .music-card-plays {
-            font-size: 13px;
-            color: #00d2ff;
-            font-weight: 600;
-            margin-top: 8px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        /* Estilo da Lista de Músicas Recentes */
-        .music-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-bottom: 25px;
-        }
-
-        .music-list-item {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-radius: 10px;
-            padding: 12px 18px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            text-decoration: none;
-            color: inherit;
-            transition: all 0.3s ease;
-        }
-
-        .music-list-item:hover {
-            background: rgba(0, 210, 255, 0.05);
-            border-color: rgba(0, 210, 255, 0.3);
-            transform: translateX(6px);
-        }
-
-        .music-list-left {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            overflow: hidden;
-            flex: 1;
-            margin-right: 15px;
-        }
-
-        .music-list-img {
-            width: 48px;
-            height: 48px;
-            border-radius: 8px;
-            object-fit: cover;
-            background: rgba(15, 23, 42, 0.8);
-            flex-shrink: 0;
-        }
-
-        .music-list-details {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            overflow: hidden;
-            text-align: left;
-            align-items: flex-start;
-        } 
-
-        .music-list-title {
-            font-size: 15px;
-            font-weight: 600;
-            color: #ffffff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            text-align: left;
-            width: 100%;
-        }
-
-        .music-list-artist {
-            font-size: 13px;
-            color: #94a3b8;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            text-align: left;
-            width: 100%;
-        }
-
-        .music-list-nowplaying {
-            color: #1db954;
-            font-size: 13px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-shrink: 0;
-            margin-left: 10px;
-        }
-
-        .spotify-icon {
-            color: #1db954;
-            font-size: 16px;
-            margin-left: 10px;
-            opacity: 0.7;
-            transition: opacity 0.2s;
-        }
-
-        .music-list-item:hover .spotify-icon,
-        .music-card:hover .spotify-icon {
-            opacity: 1;
-        }
-
-        /* Créditos Last.fm */
-        .music-attribution {
-            text-align: right;
-            font-size: 13px;
-            color: #64748b;
-            margin-top: 15px;
-            margin-bottom: 50px;
-        }
-
-        .music-attribution a {
-            color: #00d2ff;
-            text-decoration: none;
-            font-weight: 600;
-            transition: opacity 0.2s ease;
-        }
-
-        .music-attribution a:hover {
-            text-decoration: underline;
-            opacity: 0.8;
-        }
-
-        .loading-text {
-            color: #94a3b8;
-            font-size: 15px;
-            grid-column: 1 / -1;
-            padding: 30px 0;
-            text-align: center;
-        }
-
-        @media (max-width: 768px) {
-            main.full-width-container {
-                padding: 0 4%;
-            }
-            .music-page-title {
-                font-size: 26px;
-            }
-            .music-grid {
-                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-                gap: 16px;
-            }
-            .music-intro-quote {
-                font-size: 15px;
-                padding: 15px;
-            }
-            .music-card-info {
-                padding: 12px;
-            }
-            .music-card-title {
-                font-size: 14px;
-            }
-            .filter-btn {
-                padding: 8px 16px;
-                font-size: 13px;
-            }
-            .music-list-details,
-            .music-list-title,
-            .music-list-artist {
-                text-align: left !important;
-                align-items: flex-start !important;
-            }
-            .music-attribution {
-                text-align: center;
-            }
-        }
-    </style>
 </head>
 <body>
 
@@ -334,46 +15,48 @@
             <i class="fas fa-eye"></i>
         </a>
 
-        <!-- Botão Hambúrguer (Mobile) -->
         <button class="mobile-menu-btn" id="menuToggle" aria-label="Abrir Menu">
             <i class="fas fa-bars"></i>
         </button>
 
-        <!-- Navegação Principal -->
         <nav id="navMenu">
             <a href="index.html">Início</a>
             <a href="sobre.html">Sobre</a>
             <a href="servicos.html">Serviços</a>
             <a href="portfolio.html">Portfólio</a>
-            <a href="musica.html" style="color: #00d2ff; opacity: 1;">Minha Essência</a>
+            <a href="musica.html" class="active-link">Minha Essência</a>
             <a href="#contato">Contato</a>
         </nav>
     </header>
 
     <main class="full-width-container">
-        <center>
+        <div class="music-header">
             <h1 class="music-page-title">Eu Sou o que Eu Sou</h1>
 
-            <!-- Bloco de Citação -->
             <div class="music-intro-quote">
                 "A música é a essência do nosso ser, em partes o que ouvimos dita quem nós somos, aqui eu compartilho minha essência com vocês:"
             </div>
+            
+            <div class="music-tech-badge">
+                <i class="fas fa-code"></i> Dados sincronizados via API do Last.fm
+            </div>
 
-            <!-- Botões de Filtro -->
             <div class="music-filter-container">
                 <button class="filter-btn active" onclick="filterMusicSection('all', this)">
                     <i class="fas fa-border-all"></i> Ver Todos
                 </button>
-                <button class="filter-btn" onclick="filterMusicSection('alltime', this)">
-                    <i class="fas fa-crown"></i> Artistas e Álbuns (All Time)
+                <button class="filter-btn" onclick="filterMusicSection('artists', this)">
+                    <i class="fas fa-users"></i> Artistas
+                </button>
+                <button class="filter-btn" onclick="filterMusicSection('albums', this)">
+                    <i class="fas fa-compact-disc"></i> Álbuns
                 </button>
                 <button class="filter-btn" onclick="filterMusicSection('recent', this)">
-                    <i class="fas fa-history"></i> Músicas Ouvidas Recentes
+                    <i class="fas fa-history"></i> Músicas Recentes
                 </button>
             </div>
-        </center>
+        </div>
 
-        <!-- Container Seção Artistas -->
         <div id="section-artists">
             <h2 class="music-section-title"><i class="fas fa-users"></i> Artistas mais ouvidos (All Time)</h2>
             <div id="top-artists" class="music-grid">
@@ -381,7 +64,6 @@
             </div>
         </div>
 
-        <!-- Container Seção Álbuns -->
         <div id="section-albums">
             <h2 class="music-section-title"><i class="fas fa-compact-disc"></i> Álbuns mais ouvidos (All Time)</h2>
             <div id="top-albums" class="music-grid">
@@ -389,7 +71,6 @@
             </div>
         </div>
 
-        <!-- Container Seção Músicas Recentes -->
         <div id="section-recent">
             <h2 class="music-section-title"><i class="fas fa-history"></i> Músicas Ouvidas Recentes (Top 10)</h2>
             <div id="recent-tracks" class="music-list">
@@ -397,7 +78,6 @@
             </div>
         </div>
 
-        <!-- Créditos do Last.fm -->
         <div class="music-attribution">
             Dados de escuta fornecidos em tempo real por 
             <a href="https://www.last.fm/user/Banana_Cosmica" target="_blank" rel="noopener noreferrer">
@@ -406,7 +86,6 @@
         </div>
     </main>
 
-    <!-- Rodapé -->
     <footer id="contato">
         <div class="footer-container">
             <div class="footer-left-wrapper">
@@ -449,7 +128,7 @@
                 </div>
                 <div class="contact-info">
                     <i class="fab fa-linkedin-in"></i>
-                    <a href="https://linkedin.com/in/" target="_blank">linkedin.com/in/william-alves</a>
+                    <a href="https://linkedin.com/in/william-alves" target="_blank">linkedin.com/in/william-alves</a>
                 </div>
                 <div class="contact-info">
                     <i class="fas fa-map-marker-alt"></i>
@@ -459,7 +138,6 @@
         </div>
     </footer>
 
-    <!-- Script das APIs do Last.fm e Lógica de Filtro -->
     <script>
         const API_KEY = '56f6206f6f7a5423c4bae3f54b6f3a79';
         const USERNAME = 'Banana_Cosmica';
@@ -472,17 +150,21 @@
             const secAlbums = document.getElementById('section-albums');
             const secRecent = document.getElementById('section-recent');
 
+            // Esconde todas as seções por padrão
+            secArtists.style.display = 'none';
+            secAlbums.style.display = 'none';
+            secRecent.style.display = 'none';
+
+            // Exibe de acordo com a opção selecionada
             if (type === 'all') {
                 secArtists.style.display = 'block';
                 secAlbums.style.display = 'block';
                 secRecent.style.display = 'block';
-            } else if (type === 'alltime') {
+            } else if (type === 'artists') {
                 secArtists.style.display = 'block';
+            } else if (type === 'albums') {
                 secAlbums.style.display = 'block';
-                secRecent.style.display = 'none';
             } else if (type === 'recent') {
-                secArtists.style.display = 'none';
-                secAlbums.style.display = 'none';
                 secRecent.style.display = 'block';
             }
         }
@@ -505,25 +187,24 @@
             } catch (e) {
                 console.error('Erro ao buscar imagem para:', artistName, e);
             }
-            return 'https://via.placeholder.com/300/0b001a/00d2ff?text=' + encodeURIComponent(artistName);
+            return 'https://via.placeholder.com/300/020c1b/00d2ff?text=' + encodeURIComponent(artistName);
         }
 
         async function fetchTopArtists() {
-            const url = `https://ws.audioscrobbler.com/2.0/?method=user.gettopartists&user=${USERNAME}&api_key=${API_KEY}&format=json&period=overall&limit=8`;
+            const url = `https://ws.audioscrobbler.com/2.0/?method=user.gettopartists&user=${USERNAME}&api_key=${API_KEY}&format=json&period=overall&limit=16`;
             const container = document.getElementById('top-artists');
 
             try {
                 const response = await fetch(url);
                 const data = await response.json();
                 const artists = data.topartists.artist;
-
-                container.innerHTML = '';
+                let htmlBuffer = '';
                 
                 for (const artist of artists) {
                     const imgUrl = await getArtistAlbumImage(artist.name);
                     const spotifyUrl = getSpotifySearchUrl(artist.name);
 
-                    const card = `
+                    htmlBuffer += `
                         <a href="${spotifyUrl}" target="_blank" rel="noopener noreferrer" class="music-card" title="Ouvir ${artist.name} no Spotify">
                             <img class="music-card-img" src="${imgUrl}" alt="${artist.name}" loading="lazy">
                             <div class="music-card-info">
@@ -535,31 +216,31 @@
                             </div>
                         </a>
                     `;
-                    container.innerHTML += card;
                 }
+                container.innerHTML = htmlBuffer;
             } catch (error) {
                 container.innerHTML = '<p class="loading-text">Erro ao carregar artistas.</p>';
             }
         }
 
         async function fetchTopAlbums() {
-            const url = `https://ws.audioscrobbler.com/2.0/?method=user.gettopalbums&user=${USERNAME}&api_key=${API_KEY}&format=json&period=overall&limit=8`;
+            const url = `https://ws.audioscrobbler.com/2.0/?method=user.gettopalbums&user=${USERNAME}&api_key=${API_KEY}&format=json&period=overall&limit=16`;
             const container = document.getElementById('top-albums');
 
             try {
                 const response = await fetch(url);
                 const data = await response.json();
                 const albums = data.topalbums.album;
+                let htmlBuffer = '';
 
-                container.innerHTML = '';
                 albums.forEach(album => {
                     const imgUrl = (album.image && album.image[3]['#text'] !== '') 
                         ? album.image[3]['#text'] 
-                        : 'https://via.placeholder.com/300/0b001a/00d2ff?text=' + encodeURIComponent(album.name);
+                        : 'https://via.placeholder.com/300/020c1b/00d2ff?text=' + encodeURIComponent(album.name);
 
                     const spotifyUrl = getSpotifySearchUrl(`${album.name} ${album.artist.name}`);
 
-                    const card = `
+                    htmlBuffer += `
                         <a href="${spotifyUrl}" target="_blank" rel="noopener noreferrer" class="music-card" title="Ouvir ${album.name} no Spotify">
                             <img class="music-card-img" src="${imgUrl}" alt="${album.name}" loading="lazy">
                             <div class="music-card-info">
@@ -572,8 +253,8 @@
                             </div>
                         </a>
                     `;
-                    container.innerHTML += card;
                 });
+                container.innerHTML = htmlBuffer;
             } catch (error) {
                 container.innerHTML = '<p class="loading-text">Erro ao carregar álbuns.</p>';
             }
@@ -587,17 +268,17 @@
                 const response = await fetch(url);
                 const data = await response.json();
                 const tracks = data.recenttracks.track;
+                let htmlBuffer = '';
 
-                container.innerHTML = '';
                 tracks.forEach(track => {
                     const imgUrl = (track.image && track.image[2]['#text'] !== '') 
                         ? track.image[2]['#text'] 
-                        : 'https://via.placeholder.com/100/0b001a/00d2ff?text=Music';
+                        : 'https://via.placeholder.com/100/020c1b/00d2ff?text=Music';
 
                     const isNowPlaying = track['@attr'] && track['@attr'].nowplaying === 'true';
                     const spotifyUrl = getSpotifySearchUrl(`${track.name} ${track.artist['#text']}`);
 
-                    const item = `
+                    htmlBuffer += `
                         <a href="${spotifyUrl}" target="_blank" rel="noopener noreferrer" class="music-list-item" title="Ouvir ${track.name} no Spotify">
                             <div class="music-list-left">
                                 <img class="music-list-img" src="${imgUrl}" alt="${track.name}" loading="lazy">
@@ -612,8 +293,8 @@
                             </div>
                         </a>
                     `;
-                    container.innerHTML += item;
                 });
+                container.innerHTML = htmlBuffer;
             } catch (error) {
                 container.innerHTML = '<p class="loading-text">Erro ao carregar músicas recentes.</p>';
             }
@@ -625,36 +306,6 @@
             fetchRecentTracks();
         });
     </script>
-
-    <!-- Lógica JS Unificada para o Menu Mobile -->
-    <script>
-        const menuToggle = document.getElementById('menuToggle');
-        const navMenu = document.getElementById('navMenu');
-
-        if (menuToggle && navMenu) {
-            const icon = menuToggle.querySelector('i');
-
-            menuToggle.addEventListener('click', () => {
-                navMenu.classList.toggle('active');
-                
-                if (navMenu.classList.contains('active')) {
-                    icon.classList.remove('fa-bars');
-                    icon.classList.add('fa-xmark');
-                } else {
-                    icon.classList.remove('fa-xmark');
-                    icon.classList.add('fa-bars');
-                }
-            });
-
-            // Fecha o menu ao clicar em qualquer link
-            document.querySelectorAll('#navMenu a').forEach(link => {
-                link.addEventListener('click', () => {
-                    navMenu.classList.remove('active');
-                    icon.classList.remove('fa-xmark');
-                    icon.classList.add('fa-bars');
-                });
-            });
-        }
-    </script>
+    <script src="script.js"></script>
 </body>
 </html>
