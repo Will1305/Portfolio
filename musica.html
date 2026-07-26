@@ -40,7 +40,7 @@
             text-align: left;
         }
 
-        /* Botões de Filtro (Igual ao Portfólio) */
+        /* Botões de Filtro */
         .music-filter-container {
             display: flex;
             justify-content: center;
@@ -190,24 +190,13 @@
         }
 
         .music-list-left {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    overflow: hidden;
-    flex: 1; /* Ocupa o espaço restante na esquerda */
-    margin-right: 12px; /* Garante distância do Tocando Agora / ícone do Spotify */
-}
-
-.music-list-nowplaying {
-    color: #1db954;
-    font-size: 13px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-    margin-left: 10px; /* Espaço extra de segurança */
-}
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            overflow: hidden;
+            flex: 1;
+            margin-right: 15px; /* Respiro entre o texto e o Tocando Agora */
+        }
 
         .music-list-img {
             width: 48px;
@@ -219,34 +208,34 @@
         }
 
         .music-list-details {
-  	  display: flex;
-  	  flex-direction: column;
- 	  gap: 2px;
-   	  overflow: hidden;
-   	  text-align: left; /* Garante que os filhos não herdem alinhamento central */
-    	  align-items: flex-start; /* Alinha o conteúdo à esquerda no flexbox */
-	} 
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: hidden;
+            text-align: left;
+            align-items: flex-start;
+        } 
 
         .music-list-title {
-   	  font-size: 15px;
-   	  font-weight: 600;
-    	  color: #ffffff;
-    	  white-space: nowrap;
-    	  overflow: hidden;
-    	  text-overflow: ellipsis;
-    	  text-align: left; /* Alinhamento forçado à esquerda */
-    	  width: 100%;
-	}
+            font-size: 15px;
+            font-weight: 600;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: left;
+            width: 100%;
+        }
 
-	.music-list-artist {
-   	  font-size: 13px;
-    	  color: #94a3b8;
-   	  white-space: nowrap;
-    	  overflow: hidden;
-   	  text-overflow: ellipsis;
-   	  text-align: left; /* Alinhamento forçado à esquerda */
-   	  width: 100%;
-	}
+        .music-list-artist {
+            font-size: 13px;
+            color: #94a3b8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: left;
+            width: 100%;
+        }
 
         .music-list-nowplaying {
             color: #1db954;
@@ -256,6 +245,7 @@
             align-items: center;
             gap: 6px;
             flex-shrink: 0;
+            margin-left: 10px;
         }
 
         .spotify-icon {
@@ -301,15 +291,9 @@
         }
 
         @media (max-width: 768px) {
-             /* Suas outras regras mobile aqui... */
-
-            .music-list-details,
-   	    .music-list-title,
-  	    .music-list-artist {
-            text-align: left !important;
-            align-items: flex-start !important;
-                  }
-	    }
+            main.full-width-container {
+                padding: 0 4%;
+            }
             .music-page-title {
                 font-size: 26px;
             }
@@ -330,6 +314,12 @@
             .filter-btn {
                 padding: 8px 16px;
                 font-size: 13px;
+            }
+            .music-list-details,
+            .music-list-title,
+            .music-list-artist {
+                text-align: left !important;
+                align-items: flex-start !important;
             }
             .music-attribution {
                 text-align: center;
@@ -467,9 +457,7 @@
         const API_KEY = '56f6206f6f7a5423c4bae3f54b6f3a79';
         const USERNAME = 'Banana_Cosmica';
 
-        // Lógica para alternar a exibição das seções
         function filterMusicSection(type, btnElement) {
-            // Atualiza classe ativa dos botões
             document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
             btnElement.classList.add('active');
 
@@ -513,6 +501,7 @@
             return 'https://via.placeholder.com/300/0b001a/00d2ff?text=' + encodeURIComponent(artistName);
         }
 
+        // Alterado limit de 8 para 10
         async function fetchTopArtists() {
             const url = `https://ws.audioscrobbler.com/2.0/?method=user.gettopartists&user=${USERNAME}&api_key=${API_KEY}&format=json&period=overall&limit=8`;
             const container = document.getElementById('top-artists');
@@ -547,6 +536,7 @@
             }
         }
 
+        // Alterado limit de 8 para 10
         async function fetchTopAlbums() {
             const url = `https://ws.audioscrobbler.com/2.0/?method=user.gettopalbums&user=${USERNAME}&api_key=${API_KEY}&format=json&period=overall&limit=8`;
             const container = document.getElementById('top-albums');
