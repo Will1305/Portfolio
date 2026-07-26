@@ -206,28 +206,34 @@
         }
 
         .music-list-details {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            overflow: hidden;
-        }
+  	  display: flex;
+  	  flex-direction: column;
+ 	  gap: 2px;
+   	  overflow: hidden;
+   	  text-align: left; /* Garante que os filhos não herdem alinhamento central */
+    	  align-items: flex-start; /* Alinha o conteúdo à esquerda no flexbox */
+	} 
 
         .music-list-title {
-            font-size: 15px;
-            font-weight: 600;
-            color: #ffffff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
+   	  font-size: 15px;
+   	  font-weight: 600;
+    	  color: #ffffff;
+    	  white-space: nowrap;
+    	  overflow: hidden;
+    	  text-overflow: ellipsis;
+    	  text-align: left; /* Alinhamento forçado à esquerda */
+    	  width: 100%;
+	}
 
-        .music-list-artist {
-            font-size: 13px;
-            color: #94a3b8;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
+	.music-list-artist {
+   	  font-size: 13px;
+    	  color: #94a3b8;
+   	  white-space: nowrap;
+    	  overflow: hidden;
+   	  text-overflow: ellipsis;
+   	  text-align: left; /* Alinhamento forçado à esquerda */
+   	  width: 100%;
+	}
 
         .music-list-nowplaying {
             color: #1db954;
@@ -282,9 +288,15 @@
         }
 
         @media (max-width: 768px) {
-            main.full-width-container {
-                padding: 0 4%;
-            }
+             /* Suas outras regras mobile aqui... */
+
+            .music-list-details,
+   	    .music-list-title,
+  	    .music-list-artist {
+            text-align: left !important;
+            align-items: flex-start !important;
+                  }
+	    }
             .music-page-title {
                 font-size: 26px;
             }
