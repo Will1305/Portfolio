@@ -190,11 +190,24 @@
         }
 
         .music-list-left {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            overflow: hidden;
-        }
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    overflow: hidden;
+    flex: 1; /* Ocupa o espaço restante na esquerda */
+    margin-right: 12px; /* Garante distância do Tocando Agora / ícone do Spotify */
+}
+
+.music-list-nowplaying {
+    color: #1db954;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    margin-left: 10px; /* Espaço extra de segurança */
+}
 
         .music-list-img {
             width: 48px;
