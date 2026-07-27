@@ -1,11 +1,174 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Serviços | William Alves</title><meta name="description" content="Serviços de TI, e-commerce, manutenção e desenvolvimento oferecidos por William Alves."><meta name="theme-color" content="#020c1b"><link rel="icon" href="favicon.png"><link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="style.css"></head><body data-page="servicos"><a class="skip-link" href="#conteudo">Pular para o conteúdo</a><div class="ambient-grid"></div><header class="site-header">
-  <a href="index.html" class="brand-logo signal-trigger" data-signal="eye" aria-label="Início" title="O olho observa"><i class="fas fa-eye"></i></a>
-  <button class="mobile-menu-btn" id="menuToggle" aria-label="Abrir menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
-  <nav id="navMenu" aria-label="Navegação principal">
-    <a href="index.html" data-page="index">Início</a><a href="sobre.html" data-page="sobre">Sobre</a><a href="servicos.html" data-page="servicos">Serviços</a><a href="portfolio.html" data-page="portfolio">Portfólio</a><a href="musica.html" data-page="musica">Minha Essência</a>
-    <a href="lain.html" class="wired-nav" id="wiredNav"><span>Project Lain</span><i class="fas fa-lock"></i></a><a href="#contato">Contato</a>
-  </nav>
-</header><main id="conteudo"><section class="page-hero section-wrap"><p class="eyebrow"><span></span> SERVIÇOS</p><h1>Soluções práticas para operações reais.</h1><p>Do computador que precisa voltar a funcionar à loja virtual que precisa vender melhor.</p></section><section class="section-wrap services-detailed"><article><i class="fas fa-cash-register"></i><div><h2>Implementação de ERP Bling</h2><p>Configuração de PDV, estoque, produtos, canais de venda e rotinas de operação.</p></div></article><article><i class="fas fa-shopping-bag"></i><div><h2>Criação de E-commerce com Bagy</h2><p>Estruturação da loja, cadastro de produtos, organização visual e preparação para vendas.</p></div></article><article><i class="fas fa-chart-line"></i><div><h2>Planejamento de vendas</h2><p>Cronogramas, campanhas sazonais, ofertas e organização comercial.</p></div></article><article><i class="fas fa-laptop-code"></i><div><h2>Sites portfólio e institucionais</h2><p>Páginas responsivas, objetivas e de manutenção simplificada.</p></div></article><article><i class="fas fa-screwdriver-wrench"></i><div><h2>Manutenção e sistemas</h2><p>Formatação, instalação, diagnóstico, upgrades e consultoria técnica.</p></div></article><article><i class="fas fa-wind"></i><div><h2>Limpeza preventiva</h2><p>Higienização interna, troca de pasta térmica e prevenção de superaquecimento.</p></div></article></section></main><footer id="contato" class="site-footer"><div class="footer-container">
-<section><p class="footer-kicker">ABRIR CANAL</p><h2>Vamos construir algo que funcione de verdade.</h2><div class="footer-contact-grid"><div class="qr-container"><img src="QR CODE WPP.jpeg" alt="QR Code do WhatsApp"><span>Escaneie para conversar</span></div><form class="contact-form" action="https://api.web3forms.com/submit" method="POST"><input type="hidden" name="access_key" value="dcbfcbc7-c94f-422b-b611-c91d7e7a6dba"><input type="hidden" name="redirect" value="https://will1305.github.io/Meu-Portif-lio/index.html"><label>Nome<input type="text" name="Nome" required></label><label>E-mail<input type="email" name="Email" required></label><label>Mensagem<textarea name="Mensagem" required></textarea></label><input type="checkbox" name="botcheck" hidden><button class="btn primary" type="submit">Enviar mensagem <i class="fas fa-paper-plane"></i></button></form></div></section>
-<address><a href="mailto:will.alves1305@outlook.com"><i class="fas fa-envelope"></i> will.alves1305@outlook.com</a><a href="https://wa.me/5511960763322" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> (11) 96076-3322</a><a href="https://www.linkedin.com/in/william-alves13/" target="_blank" rel="noopener"><i class="fab fa-linkedin"></i> linkedin.com/in/william-alves13</a><p><i class="fas fa-location-dot"></i> Mauá, ABC Paulista e regiões próximas.</p><div class="node-status"><span>PORTFOLIO_NODE</span><strong>ONLINE</strong><small>© <span data-year></span> William Alves</small></div></address>
-</div></footer><div id="toastRegion" class="toast-region" aria-live="polite"></div><div id="wiredTransition" class="wired-transition" aria-hidden="true"><div class="scanlines"></div><div class="boot-box"><p id="bootText">INITIALIZING...</p><div class="boot-bar"><span></span></div></div></div><script src="script.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <title>Serviços - William Alves</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="brand-logo">
+            <i class="fas fa-eye"></i>
+        </a>
+
+        <button class="mobile-menu-btn" id="menuToggle" aria-label="Abrir Menu">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <nav id="navMenu">
+            <a href="index.html">Início</a>
+            <a href="sobre.html">Sobre</a>
+            <a href="servicos.html" class="active-link">Serviços</a>
+            <a href="portfolio.html">Portfólio</a>
+            <a href="musica.html">Minha Essência</a>
+	    <a href="lain.html">Project Lain</a>
+            <a href="#contato">Contato</a>
+        </nav>
+    </header>
+
+    <main class="services-page-container">
+        <section class="services-intro">
+            <h1>Serviços e Atividades Técnicas</h1>
+            <p>Prestação de serviços focada em suporte de TI, manutenção de hardware, infraestrutura de redes e integração de sistemas para comércios físicos e digitais.</p>
+        </section>
+
+        <section class="services-grid">
+            <div class="service-card">
+                <div class="service-card-icon"><i class="fas fa-cubes"></i></div>
+                <div class="service-card-info">
+                    <h2>Implantação do ERP Bling</h2>
+                    <p>Configuração do sistema Bling para centralização de operações comerciais. Integração de frente de caixa (PDV) com controle físico de estoque, além da parametrização de canais de e-commerce e plataformas de marketplaces.</p>
+                </div>
+                <div class="service-tags">
+                    <span class="tag-item">Frente de Caixa</span>
+                    <span class="tag-item">Estoque Centralizado</span>
+                    <span class="tag-item">Integrações</span>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-card-icon"><i class="fas fa-headset"></i></div>
+                <div class="service-card-info">
+                    <h2>Suporte Remoto (Help Desk)</h2>
+                    <p>Atendimento remoto ágil para a resolução de incidentes de software, configuração de sistemas operacionais e esclarecimento de dúvidas do usuário. Suporte efetuado através de conexões criptografadas e seguras.</p>
+                </div>
+                <div class="service-tags">
+                    <span class="tag-item">AnyDesk</span>
+                    <span class="tag-item">TeamViewer</span>
+                    <span class="tag-item">AnyViewer</span>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-card-icon"><i class="fas fa-microchip"></i></div>
+                <div class="service-card-info">
+                    <h2>Formatação e Montagem</h2>
+                    <p>Formatação e reinstalação de sistemas operacionais. Troca de componentes defeituosos, upgrades de memória ou armazenamento, desmontagem completa e troca de pasta térmica.</p>
+                </div>
+                <div class="service-tags">
+                    <span class="tag-item">Formatação</span>
+                    <span class="tag-item">Upgrades</span>
+                    <span class="tag-item">Substituição de Peças</span>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-card-icon"><i class="fas fa-wind"></i></div>
+                <div class="service-card-info">
+                    <h2>Limpeza Interna Preventiva</h2>
+                    <p>Desmontagem segura do hardware para remoção física de poeira e fuligem. Higienização minuciosa dos contatos de placas de circuito e barramentos utilizando álcool isopropílico para evitar travamentos ou oxidação precoce.</p>
+                </div>
+                <div class="service-tags">
+                    <span class="tag-item">Higienização Física</span>
+                    <span class="tag-item">Álcool Isopropílico</span>
+                    <span class="tag-item">Prevenção</span>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-card-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="service-card-info">
+                    <h2>Estruturação de Vendas & E-Commerce</h2>
+                    <p>Configuração técnica inicial de lojas virtuais na plataforma Bagy. Apoio no planejamento e no cronograma de datas sazonais para ações de vendas de rua ou digitais, alinhando a disponibilidade de estoque às ofertas planejadas.</p>
+                </div>
+                <div class="service-tags">
+                    <span class="tag-item">Bagy</span>
+                    <span class="tag-item">Cronograma de Vendas</span>
+                    <span class="tag-item">Planejamento</span>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-card-icon"><i class="fas fa-boxes"></i></div>
+                <div class="service-card-info">
+                    <h2>Auditoria de Inventário & Estoque</h2>
+                    <p>Organização e mapeamento do estoque de mercadorias físicas ou de ativos internos de TI. Conciliação física de peças e produtos com os registros do ERP ou planilhas para o controle do fluxo de entrada e saída.</p>
+                </div>
+                <div class="service-tags">
+                    <span class="tag-item">Controle de Ativos</span>
+                    <span class="tag-item">Inventário</span>
+                    <span class="tag-item">Conciliação</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="contato">
+        <div class="footer-container">
+            <div class="footer-left-wrapper">
+                <h3 class="contact-title">contato</h3>
+                <div class="footer-left">
+                    <div class="qr-container">
+                        <span class="qr-label"><i class="fab fa-whatsapp"></i> Fale no WhatsApp</span>
+                        <div class="qr-code">
+                            <img src="QR CODE WPP.jpeg" alt="QR Code WhatsApp">
+                        </div>
+                    </div>
+                    <form class="contact-form" action="https://api.web3forms.com/submit" method="POST">
+                        <input type="hidden" name="access_key" value="dcbfcbc7-c94f-422b-b611-c91d7e7a6dba">
+                        <input type="hidden" name="redirect" value="https://will1305.github.io/Meu-Portif-lio/index.html">
+
+                        <div class="form-group">
+                            <input type="text" name="Nome" placeholder="Nome" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" name="Email" placeholder="E-mail" required>
+                        </div>
+                        <div class="form-group">
+                            <textarea name="Mensagem" placeholder="Como posso ajudar no seu projeto?" required></textarea>
+                        </div>
+                        
+                        <input type="checkbox" name="botcheck" class="hidden" style="display: none;">
+                        <button type="submit" class="btn-submit">Enviar Mensagem Por E-mail</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="footer-right">
+                <div class="contact-info">
+                    <i class="fas fa-envelope"></i>
+                    <a href="mailto:will.alves1305@outlook.com">will.alves1305@outlook.com</a>
+                </div>
+                <div class="contact-info">
+                    <i class="fas fa-phone-alt"></i>
+                    <a href="https://wa.me/5511960763322" target="_blank">(11) 96076-3322</a>
+                </div>
+                <div class="contact-info">
+                    <i class="fab fa-linkedin-in"></i>
+                    <a href="https://www.linkedin.com/in/william-alves13/" target="_blank">linkedin.com/in/william-alves13</a>
+                </div>
+                <div class="contact-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Atendimento em Mauá, ABC e regiões próximas em SP. Obs.: Consultar disponibilidade.</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

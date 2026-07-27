@@ -1,3 +1,33 @@
-document.addEventListener('DOMContentLoaded',()=>{const menu=document.getElementById('navMenu'),toggle=document.getElementById('menuToggle');if(toggle&&menu){toggle.addEventListener('click',()=>{const open=menu.classList.toggle('active');toggle.setAttribute('aria-expanded',open);document.body.classList.toggle('menu-open',open);toggle.querySelector('i').className=open?'fas fa-times':'fas fa-bars'});menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.classList.remove('active');document.body.classList.remove('menu-open');toggle.setAttribute('aria-expanded','false');toggle.querySelector('i').className='fas fa-bars'}))}document.querySelectorAll('[data-year]').forEach(e=>e.textContent=new Date().getFullYear());const page=document.body.dataset.page;document.querySelectorAll('nav [data-page]').forEach(a=>{if(a.dataset.page===page)a.classList.add('active-link')});const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.12});document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));
-const KEY='wiredSignalsV2';let found=[];try{found=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}const required=['eye','portrait','quote'];const status=document.getElementById('signalStatus'),progress=document.getElementById('signalProgress'),hint=document.getElementById('signalHint'),wired=document.getElementById('wiredNav');function toast(title,text,wiredTone=false){const r=document.getElementById('toastRegion');if(!r)return;const t=document.createElement('div');t.className='toast';t.innerHTML=`<strong>${title}</strong>${text}`;if(wiredTone)t.style.borderColor='#00ff6677';r.appendChild(t);setTimeout(()=>t.remove(),3600)}function sync(){document.querySelectorAll('.signal-trigger').forEach(el=>el.classList.toggle('signal-found',found.includes(el.dataset.signal)));const n=required.filter(x=>found.includes(x)).length;if(status)status.textContent=`SIGNAL ${n}/3`;if(progress)progress.style.width=`${n/3*100}%`;if(hint)hint.textContent=n===3?'CONNECTION AVAILABLE':n===2?'Um último sinal permanece oculto.':n===1?'O ruído está ficando mais claro.':'Observe. Interaja. Conecte.';if(wired){wired.classList.toggle('unlocked',n===3);wired.querySelector('i').className=n===3?'fas fa-lock-open':'fas fa-lock'}}function addSignal(id){if(!required.includes(id)||found.includes(id))return;found.push(id);localStorage.setItem(KEY,JSON.stringify(found));sync();const n=required.filter(x=>found.includes(x)).length;toast(`SINAL ${n}/3 REGISTRADO`,n===3?'A rota para a Wired foi liberada.':'Uma camada da interface respondeu.',n===3)}document.querySelectorAll('.signal-trigger').forEach(el=>el.addEventListener('click',e=>{if(el.tagName==='A'&&el.dataset.signal==='eye')e.preventDefault();addSignal(el.dataset.signal)}));if(wired)wired.addEventListener('click',e=>{const n=required.filter(x=>found.includes(x)).length;if(n<3){e.preventDefault();toast('LAYER LOCKED',`Ainda faltam ${3-n} sinal(is). Volte à página inicial e investigue a interface.`,true);return}e.preventDefault();startWired()});function startWired(){const overlay=document.getElementById('wiredTransition'),text=document.getElementById('bootText');if(!overlay){location.href='lain.html?access=connected';return}document.body.classList.add('transitioning');overlay.classList.add('active');overlay.setAttribute('aria-hidden','false');const msgs=['INITIALIZING NAVI...','SEARCHING FOR SIGNAL...','PROTOCOL ACCEPTED...','CONNECTED // LAYER 00'];let i=0;text.textContent=msgs[0];const timer=setInterval(()=>{i++;if(i<msgs.length)text.textContent=msgs[i];else{clearInterval(timer);location.href='lain.html?access=connected'}},850)}sync();
-const toggles=document.querySelectorAll('.view-toggle');if(toggles.length){const mob=document.getElementById('portfolioMobile'),desk=document.getElementById('portfolioDesktop');toggles.forEach(btn=>btn.addEventListener('click',()=>{toggles.forEach(b=>b.classList.remove('active'));btn.classList.add('active');const f=btn.dataset.filter;mob.classList.toggle('is-hidden',f==='desktop');desk.classList.toggle('is-hidden',f==='mobile')}))}const dialog=document.getElementById('artLightbox');if(dialog){const img=dialog.querySelector('img');document.querySelectorAll('[data-lightbox]').forEach(b=>b.addEventListener('click',()=>{img.src=b.dataset.lightbox;img.alt=b.getAttribute('aria-label')||'Arte ampliada';dialog.showModal()}));dialog.querySelector('[data-close-lightbox]').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()})}});
+document.addEventListener('DOMContentLoaded', () => {
+    const menuToggle = document.getElementById('menuToggle');
+    const navMenu = document.getElementById('navMenu');
+
+    if (menuToggle && navMenu) {
+        menuToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            
+            const icon = menuToggle.querySelector('i');
+            if (icon) {
+                if (navMenu.classList.contains('active')) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                } else {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            }
+        });
+
+        // Fecha o menu mobile ao clicar em qualquer link
+        navMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                navMenu.classList.remove('active');
+                const icon = menuToggle.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            });
+        });
+    }
+});
