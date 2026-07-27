@@ -674,7 +674,7 @@ main.full-width-container {
 .music-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
+    gap: 16px;
     margin-bottom: 25px;
 }
 
@@ -1178,7 +1178,8 @@ footer {
     
     .music-grid { 
         grid-template-columns: repeat(2, 1fr); 
-        gap: 12px; 
+        gap: 10px; 
+        margin-bottom: 20px;
     }
     
     .music-intro-quote { font-size: 15px; padding: 15px; }
@@ -1211,4 +1212,88 @@ footer {
 @keyframes slideDown {
     from { opacity: 0; transform: translateY(-10px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================
+   AJUSTE MOBILE DA LAIN
+   ========================================================== */
+
+@media (max-width: 768px){
+
+    html,
+    body{
+        overflow-x:hidden;
+        overflow-y:auto;
+        height:100%;
+    }
+
+    .viewport{
+        min-height:100vh;
+        justify-content:flex-start;
+        padding-top:12px;
+    }
+
+    .header-title{
+        width:95%;
+        font-size:1rem;
+        letter-spacing:3px;
+    }
+
+    .nav-bar{
+        margin-top:18px;
+        gap:10px;
+    }
+
+    .lain-container{
+        width:100%;
+        flex:1;
+        height:auto;
+        display:flex;
+        justify-content:center;
+        align-items:flex-end;
+        margin-top:20px;
+        overflow:visible;
+    }
+
+    .lain-img{
+        width:92vw;
+        max-width:420px;
+        max-height:none;
+        display:block;
+        margin:0 auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .music-card-info {
+        padding: 8px 10px !important;
+        gap: 2px !important;
+    }
+    .music-card-title {
+        font-size: 13px !important;
+    }
+    .music-card-subtitle {
+        font-size: 11px !important;
+    }
+    .music-card-plays {
+        font-size: 11px !important;
+        margin-top: 4px !important;
+    }
+    .spotify-icon {
+        font-size: 14px !important;
+        margin-left: 6px !important;
+    }
+    .music-list-item {
+        padding: 8px 12px !important;
+    }
+    .music-list-img {
+        width: 40px !important;
+        height: 40px !important;
+    }
+    .music-list-title {
+        font-size: 13px !important;
+    }
+    .music-list-artist {
+        font-size: 11px !important;
+    }
 }

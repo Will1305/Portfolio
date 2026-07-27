@@ -192,7 +192,7 @@
         }
 
         async function fetchTopArtists() {
-            const url = `https://ws.audioscrobbler.com/2.0/?method=user.gettopartists&user=${USERNAME}&api_key=${API_KEY}&format=json&period=overall&limit=16`;
+            const url = `https://ws.audioscrobbler.com/2.0/?method=user.gettopartists&user=${USERNAME}&api_key=${API_KEY}&format=json&period=overall&limit=8`;
             const container = document.getElementById('top-artists');
 
             try {
@@ -225,7 +225,7 @@
         }
 
         async function fetchTopAlbums() {
-            const url = `https://ws.audioscrobbler.com/2.0/?method=user.gettopalbums&user=${USERNAME}&api_key=${API_KEY}&format=json&period=overall&limit=16`;
+            const url = `https://ws.audioscrobbler.com/2.0/?method=user.gettopalbums&user=${USERNAME}&api_key=${API_KEY}&format=json&period=overall&limit=8`;
             const container = document.getElementById('top-albums');
 
             try {
