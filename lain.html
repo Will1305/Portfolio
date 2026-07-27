@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Lain // The Wired</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #020503;
+      color: #00ff66;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    /* OVERLAY DE SCANLINES E ESTÁTICA CRT */
+    .scanlines {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 10;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.25) 50%
+      );
+      background-size: 100% 4px;
+      opacity: 0.6;
+    }
+
+    /* LINHA DE SCANNER EM MOVIMENTO */
+    .scanline-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 8px;
+      background: rgba(0, 255, 102, 0.15);
+      opacity: 0.5;
+      pointer-events: none;
+      z-index: 11;
+      animation: scanlineMove 8s linear infinite;
+    }
+
+    @keyframes scanlineMove {
+      0% { top: -10px; }
+      100% { top: 100vh; }
+    }
+
+    /* CANVAS 3D MATRIX TUNNEL */
+    #wired-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      background-color: #020503;
+    }
+
+    /* CONTAINER PRINCIPAL */
+    .viewport {
+      position: relative;
+      z-index: 2;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* HEADER FIXO */
+    .header-title {
+      position: absolute;
+      top: 20px;
+      letter-spacing: 4px;
+      font-size: 1.3rem;
+      text-shadow: 0 0 10px #00ff66;
+      background: rgba(0, 10, 5, 0.75);
+      padding: 5px 15px;
+      border: 1px solid #00ff66;
+      border-radius: 3px;
+      text-align: center;
+    }
+
+    /* LAIN GRANDE NO CENTRO */
+    .lain-container {
+      position: relative;
+      height: 70vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .lain-img {
+      max-height: 100%;
+      max-width: 90vw;
+      object-fit: contain;
+      filter: drop-shadow(0 0 20px rgba(0, 255, 102, 0.4));
+      animation: float 4s ease-in-out infinite, hairSway 3.5s ease-in-out infinite alternate, staticFlicker 0.12s infinite;
+      transform-origin: top center;
+      transition: transform 0.1s;
+    }
+
+    /* CLASSE DE GLITCH AO CLICAR NA LAIN */
+    .glitch-active {
+      filter: invert(1) hue-rotate(90deg) drop-shadow(0 0 30px #00f3ff) !important;
+      transform: scale(1.05) skewX(5deg) !important;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+    }
+
+    @keyframes hairSway {
+      0% { transform: skewX(-1.5deg) scaleY(1); }
+      100% { transform: skewX(1.5deg) scaleY(1.02); }
+    }
+
+    @keyframes staticFlicker {
+      0% { opacity: 0.92; filter: drop-shadow(0 0 15px rgba(0, 255, 102, 0.3)); }
+      50% { opacity: 1; filter: drop-shadow(0 0 25px rgba(0, 255, 102, 0.6)); }
+      100% { opacity: 0.88; filter: drop-shadow(0 0 18px rgba(0, 255, 102, 0.35)); }
+    }
+
+    /* BARRA DE NAVEGAÇÃO */
+    .nav-bar {
+      position: absolute;
+      bottom: 25px;
+      display: flex;
+      gap: 12px;
+      z-index: 60;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 0 10px;
+    }
+
+    .btn-cyber, .btn-return {
+      background: rgba(0, 20, 10, 0.85);
+      color: #00ff66;
+      border: 1px solid #00ff66;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-cyber:hover {
+      background: #00ff66;
+      color: #020503;
+      box-shadow: 0 0 20px #00ff66;
+    }
+
+    .btn-return {
+      border-color: #00f3ff;
+      color: #00f3ff;
+      box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+    }
+
+    .btn-return:hover {
+      background: #00f3ff;
+      color: #020503;
+      box-shadow: 0 0 20px #00f3ff;
+    }
+
+    /* JANELAS MODAIS */
+    .modal {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 580px;
+      background: rgba(2, 12, 6, 0.95);
+      border: 1px solid #00ff66;
+      box-shadow: 0 0 25px rgba(0, 255, 102, 0.4);
+      padding: 25px;
+      z-index: 100;
+      border-radius: 4px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #00ff66;
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .btn-close {
+      background: transparent;
+      border: none;
+      color: #00ff66;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .btn-close:hover {
+      color: #ff3366;
+    }
+
+    /* TERMINAL */
+    .terminal-output {
+      height: 200px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .terminal-input-line {
+      display: flex;
+      border-top: 1px dashed rgba(0, 255, 102, 0.4);
+      padding-top: 8px;
+    }
+
+    .terminal-input-line span { margin-right: 8px; }
+
+    input[type="text"] {
+      background: transparent;
+      border: none;
+      color: #00ff66;
+      font-family: inherit;
+      font-size: 0.9rem;
+      width: 100%;
+      outline: none;
+    }
+
+    /* FRASES */
+    .quote-list p {
+      margin: 12px 0;
+      font-style: italic;
+      color: #00f3ff;
+      text-shadow: 0 0 5px #00f3ff;
+      line-height: 1.4;
+      border-left: 2px solid #00f3ff;
+      padding-left: 10px;
+    }
+
+    .crypto-container {
+      text-align: center;
+      font-size: 1.05rem;
+      color: #00f3ff;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scanlines"></div>
+  <div class="scanline-bar"></div>
+
+  <canvas id="wired-bg"></canvas>
+
+  <div class="viewport">
+    <div class="header-title">PROJECT LAIN // LAYER 01: THE WIRED</div>
+
+    <div class="lain-container" onclick="triggerLainGlitch()" title="Clique para interagir com a Lain">
+      <img src="Lain.png" alt="Lain" class="lain-img" id="lainImage">
+    </div>
+
+    <div class="nav-bar">
+      <button class="btn-cyber" onclick="openModal('modalTerminal')">Navi Terminal</button>
+      <button class="btn-cyber" onclick="openModal('modalFrases')">Pensamentos do Wired</button>
+      <button class="btn-cyber" onclick="openModal('modalConectar')">Sinal de Protocolo</button>
+      <a href="index.html" class="btn-return">Voltar para o Mundo Real</a>
+    </div>
+
+    <div class="modal" id="modalTerminal">
+      <div class="modal-header">
+        <span>NAVI_OS_v7.32 // COPLAND</span>
+        <button class="btn-close" onclick="closeModal('modalTerminal')">[X]</button>
+      </div>
+      <div class="terminal-output" id="termOutput">
+        <div>COPLAND OS: Conexão estabelecida com o Wired...</div>
+        <div>Digite <span style="color:#00f3ff">'ajuda'</span> para ver os comandos disponíveis.</div>
+      </div>
+      <div class="terminal-input-line">
+        <span>&gt;</span>
+        <input type="text" id="termInput" autocomplete="off" placeholder="Digite um comando...">
+      </div>
+    </div>
+
+    <div class="modal" id="modalFrases">
+      <div class="modal-header">
+        <span>REGISTROS E PENSAMENTOS // THE WIRED</span>
+        <button class="btn-close" onclick="closeModal('modalFrases')">[X]</button>
+      </div>
+      <div class="quote-list">
+        <p>"No Wired, todos estão conectados. Mas quantos estão presentes?"</p>
+        <p>"Você me ouve, mas você me escuta?"</p>
+        <p>"Eu sei o que você está pensando, mas eu não sinto o que você está sentindo."</p>
+        <p>"Um terminal, mil vozes. Quantos corações?"</p>
+        <p>"Não importa onde você vá, todos estão sempre conectados."</p>
+        <p>"No Wired, você pode ser quem quiser. Mas quem é você de verdade quando desliga a tela?"</p>
+      </div>
+    </div>
+
+    <div class="modal" id="modalConectar">
+      <div class="modal-header">
+        <span>DESCRIPTOGRAFANDO SINAL...</span>
+        <button class="btn-close" onclick="closeModal('modalConectar')">[X]</button>
+      </div>
+      <div class="crypto-container" id="cryptoText">
+        Iniciando descriptografia do sinal...
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /* --- TÚNEL MATRIX 3D --- */
+    const canvas = document.getElementById('wired-bg');
+    const ctx = canvas.getContext('2d');
+
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const numParticles = 300;
+    const particles = [];
+    const chars = '0110100101101110LAINWIREDCONNECTCOPLANDKNIGHTS';
+
+    for (let i = 0; i < numParticles; i++) {
+      particles.push({
+        x: (Math.random() - 0.5) * width * 2,
+        y: (Math.random() - 0.5) * height * 2,
+        z: Math.random() * width,
+        char: chars.charAt(Math.floor(Math.random() * chars.length))
+      });
+    }
+
+    function drawTunnel() {
+      ctx.fillStyle = 'rgba(2, 5, 3, 0.2)';
+      ctx.fillRect(0, 0, width, height);
+
+      const cx = width / 2;
+      const cy = height / 2;
+
+      for (let i = 0; i < particles.length; i++) {
+        let p = particles[i];
+        p.z -= 5;
+
+        if (p.z <= 0) {
+          p.z = width;
+          p.x = (Math.random() - 0.5) * width * 2;
+          p.y = (Math.random() - 0.5) * height * 2;
+        }
+
+        const k = 300 / p.z;
+        const px = p.x * k + cx;
+        const py = p.y * k + cy;
+
+        if (px >= 0 && px <= width && py >= 0 && py <= height) {
+          const size = Math.max(9, (1 - p.z / width) * 24);
+          const alpha = (1 - p.z / width);
+
+          ctx.font = `bold ${size}px monospace`;
+          ctx.fillStyle = `rgba(0, 255, 102, ${alpha})`;
+          ctx.fillText(p.char, px, py);
+        }
+      }
+      requestAnimationFrame(drawTunnel);
+    }
+    drawTunnel();
+
+    /* --- INTERAÇÃO COM A LAIN (GLITCH) --- */
+    function triggerLainGlitch() {
+      const lainImg = document.getElementById('lainImage');
+      lainImg.classList.add('glitch-active');
+      
+      // Som sintético de ruído usando Web Audio API
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+      } catch(e) {}
+
+      setTimeout(() => {
+        lainImg.classList.remove('glitch-active');
+      }, 350);
+    }
+
+    /* --- SISTEMA DE JANELAS (MODAIS) --- */
+    function openModal(id) {
+      document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+      const target = document.getElementById(id);
+      target.style.display = 'block';
+
+      if(id === 'modalConectar') {
+        startDecryption();
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    /* --- TERMINAL COPLAND OS INTERATIVO --- */
+    const termInput = document.getElementById('termInput');
+    const termOutput = document.getElementById('termOutput');
+
+    const responses = {
+      'ajuda': 'Comandos: conectar, quem e voce, onde estou, sentir, layer, navi, knights',
+      'conectar': 'Você busca sinal ou presença humana de verdade?',
+      'quem e voce': 'Apenas um eco no Wired. E você, quem é longe da tela?',
+      'onde estou': 'Na rede. Mas onde está a sua mente agora?',
+      'sentir': 'Dados não transmitem calor humano.',
+      'layer': 'Layer 01: Wired | Layer 05: Distortion | Layer 10: Love | Layer 13: Ego',
+      'navi': 'Hardware: Copland OS - Processador de Sintonia Neural. Status: Conectado à rede, desconectado do corpo.',
+      'knights': 'Knights of the Eastern Computerex: "Nós apenas libertamos a informação."'
+    };
+
+    termInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const input = termInput.value.toLowerCase().trim();
+        if (!input) return;
+
+        const line = document.createElement('div');
+        line.textContent = '> ' + input;
+        termOutput.appendChild(line);
+
+        const reply = document.createElement('div');
+        reply.style.color = '#00f3ff';
+        reply.textContent = responses[input] || `Erro: Comando '${input}' não reconhecido pelo Copland OS. Tente 'ajuda'.`;
+        termOutput.appendChild(reply);
+
+        termInput.value = '';
+        termOutput.scrollTop = termOutput.scrollHeight;
+      }
+    });
+
+    /* --- DESCRIPTOGRAFIA REVELADA --- */
+    function startDecryption() {
+      const cryptoText = document.getElementById('cryptoText');
+      const targetMsg = "A presença física é insubstituível. Desconecte-se para se conectar.";
+      const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&";
+      let iteration = 0;
+
+      let interval = setInterval(() => {
+        cryptoText.innerText = targetMsg
+          .split("")
+          .map((char, index) => {
+            if (index < iteration) return targetMsg[index];
+            return letters[Math.floor(Math.random() * letters.length)];
+          })
+          .join("");
+
+        if (iteration >= targetMsg.length) clearInterval(interval);
+        iteration += 1 / 2;
+      }, 30);
+    }
+  </script>
+</body>
+</html>

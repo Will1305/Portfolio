@@ -187,6 +187,31 @@ main {
     font-weight: 600;
 }
 
+/* Estilização da Bio na Página Inicial */
+.bio-text p {
+    margin-bottom: 20px;
+    font-size: 17px;
+    line-height: 1.8;
+    text-align: justify;
+    color: #cbd5e1;
+}
+
+.bio-text strong {
+    color: #ffffff;
+}
+
+.bio-link {
+    color: #00d2ff;
+    text-decoration: underline;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.bio-link:hover {
+    color: #ffffff;
+    text-shadow: 0 0 10px rgba(0, 210, 255, 0.6);
+}
+
 /* ==========================================================================
    ESTILOS - PÁGINA SOBRE MIM
    ========================================================================== */
