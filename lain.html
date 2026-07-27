@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Project Lain // The Wired</title>
+  <title>Project Lain // The Wired // Big Bang</title>
   <style>
     * {
       margin: 0;
@@ -75,14 +75,14 @@
       height: 100vh;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: space-between;
       align-items: center;
+      padding-top: 20px;
     }
 
     /* HEADER FIXO */
     .header-title {
-      position: absolute;
-      top: 20px;
+      position: relative;
       letter-spacing: 4px;
       font-size: 1.3rem;
       text-shadow: 0 0 10px #00ff66;
@@ -91,37 +91,41 @@
       border: 1px solid #00ff66;
       border-radius: 3px;
       text-align: center;
+      z-index: 5;
     }
 
-    /* LAIN GRANDE NO CENTRO */
+    /* LAIN GRANDE NO CANTO INFERIOR */
     .lain-container {
       position: relative;
-      height: 70vh;
+      height: 65vh;
       display: flex;
       justify-content: center;
-      align-items: center;
+      align-items: flex-end;
       cursor: pointer;
+      z-index: 2;
     }
 
     .lain-img {
       max-height: 100%;
       max-width: 90vw;
       object-fit: contain;
+      display: block;
       filter: drop-shadow(0 0 20px rgba(0, 255, 102, 0.4));
-      animation: float 4s ease-in-out infinite, hairSway 3.5s ease-in-out infinite alternate, staticFlicker 0.12s infinite;
-      transform-origin: top center;
-      transition: transform 0.1s;
+      animation: hairSway 3.5s ease-in-out infinite alternate, staticFlicker 0.12s infinite;
+      transform-origin: bottom center;
+      transition: transform 0.1s, opacity 0.5s ease-out;
+    }
+
+    /* CLASSE PARA OCULTAR A LAIN APÓS O BIG BANG */
+    .lain-hidden {
+      opacity: 0;
+      pointer-events: none;
     }
 
     /* CLASSE DE GLITCH AO CLICAR NA LAIN */
     .glitch-active {
       filter: invert(1) hue-rotate(90deg) drop-shadow(0 0 30px #00f3ff) !important;
       transform: scale(1.05) skewX(5deg) !important;
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-15px); }
     }
 
     @keyframes hairSway {
@@ -137,8 +141,9 @@
 
     /* BARRA DE NAVEGAÇÃO */
     .nav-bar {
-      position: absolute;
-      bottom: 25px;
+      position: relative;
+      margin-top: 15px;
+      margin-bottom: 10px;
       display: flex;
       gap: 12px;
       z-index: 60;
@@ -268,6 +273,22 @@
       justify-content: center;
       line-height: 1.4;
     }
+
+    /* CONTAINER DO EMBED SPOTIFY */
+    .audio-container {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .audio-container iframe {
+      width: 100%;
+      border: 1px solid #00ff66;
+      border-radius: 8px;
+      box-shadow: 0 0 15px rgba(0, 255, 102, 0.2);
+    }
   </style>
 </head>
 <body>
@@ -280,15 +301,16 @@
   <div class="viewport">
     <div class="header-title">PROJECT LAIN // LAYER 01: THE WIRED</div>
 
-    <div class="lain-container" onclick="triggerLainGlitch()" title="Clique para interagir com a Lain">
-      <img src="Lain.png" alt="Lain" class="lain-img" id="lainImage">
-    </div>
-
     <div class="nav-bar">
       <button class="btn-cyber" onclick="openModal('modalTerminal')">Navi Terminal</button>
-      <button class="btn-cyber" onclick="openModal('modalFrases')">Pensamentos do Wired</button>
+      <button class="btn-cyber" onclick="openModal('modalFrases')">Pensamentos</button>
       <button class="btn-cyber" onclick="openModal('modalConectar')">Sinal de Protocolo</button>
+      <button class="btn-cyber" onclick="openModal('modalAudio')">Duvet</button>
       <a href="index.html" class="btn-return">Voltar para o Mundo Real</a>
+    </div>
+
+    <div class="lain-container" onclick="handleLainInteraction(event)" title="Clique para interagir com a Lain">
+      <img src="Lain.png" alt="Lain" class="lain-img" id="lainImage">
     </div>
 
     <div class="modal" id="modalTerminal">
@@ -312,12 +334,12 @@
         <button class="btn-close" onclick="closeModal('modalFrases')">[X]</button>
       </div>
       <div class="quote-list">
-        <p>"No Wired, todos estão conectados. Mas quantos estão presentes?"</p>
+        <p>"Na Rede, todos estão conectados. Mas quantos estão presentes?"</p>
         <p>"Você me ouve, mas você me escuta?"</p>
         <p>"Eu sei o que você está pensando, mas eu não sinto o que você está sentindo."</p>
         <p>"Um terminal, mil vozes. Quantos corações?"</p>
         <p>"Não importa onde você vá, todos estão sempre conectados."</p>
-        <p>"No Wired, você pode ser quem quiser. Mas quem é você de verdade quando desliga a tela?"</p>
+        <p>"Na Rede, você pode ser quem quiser. Mas quem é você de verdade quando desliga a tela?"</p>
       </div>
     </div>
 
@@ -331,10 +353,28 @@
       </div>
     </div>
 
+    <!-- MODAL DO SPOTIFY (REPRODUTOR) -->
+    <div class="modal" id="modalAudio">
+      <div class="modal-header">
+        <span>REPRODUTOR DE ÁUDIO // DUVET - BÔA</span>
+        <button class="btn-close" onclick="closeModal('modalAudio')">[X]</button>
+      </div>
+      <div class="audio-container">
+        <iframe 
+          src="https://open.spotify.com/embed/track/42qNWdLKCI41S4uzfamhFM?utm_source=generator&theme=0" 
+          height="152" 
+          frameborder="0" 
+          allowfullscreen="" 
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+          loading="lazy">
+        </iframe>
+      </div>
+    </div>
+
   </div>
 
   <script>
-    /* --- TÚNEL MATRIX 3D --- */
+    /* --- TÚNEL MATRIX 3D E SISTEMA DE BIG BANG --- */
     const canvas = document.getElementById('wired-bg');
     const ctx = canvas.getContext('2d');
 
@@ -346,12 +386,13 @@
       height = canvas.height = window.innerHeight;
     });
 
-    const numParticles = 300;
-    const particles = [];
+    const numTunnelParticles = 300;
+    const tunnelParticles = [];
+    const bigBangParticles = [];
     const chars = '0110100101101110LAINWIREDCONNECTCOPLANDKNIGHTS';
 
-    for (let i = 0; i < numParticles; i++) {
-      particles.push({
+    for (let i = 0; i < numTunnelParticles; i++) {
+      tunnelParticles.push({
         x: (Math.random() - 0.5) * width * 2,
         y: (Math.random() - 0.5) * height * 2,
         z: Math.random() * width,
@@ -359,15 +400,57 @@
       });
     }
 
-    function drawTunnel() {
-      ctx.fillStyle = 'rgba(2, 5, 3, 0.2)';
+    function createBigBangParticle(startX, startY) {
+      const speed = 20 + Math.random() * 30;
+      const angle = Math.random() * Math.PI * 2;
+      
+      return {
+        x: startX,
+        y: startY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        alpha: 1,
+        decay: 0.005 + Math.random() * 0.01,
+        char: chars.charAt(Math.floor(Math.random() * chars.length)),
+        size: 14 + Math.random() * 20
+      };
+    }
+
+    function startBigBangEffect() {
+      const lainContainer = document.querySelector('.lain-container');
+      const rect = lainContainer.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 500; i++) {
+        bigBangParticles.push(createBigBangParticle(centerX, centerY));
+      }
+
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 1.2);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.2);
+      } catch(e) {}
+    }
+
+    function drawWired() {
+      ctx.fillStyle = bigBangParticles.length > 0 ? 'rgba(2, 5, 3, 0.4)' : 'rgba(2, 5, 3, 0.2)';
       ctx.fillRect(0, 0, width, height);
 
       const cx = width / 2;
       const cy = height / 2;
 
-      for (let i = 0; i < particles.length; i++) {
-        let p = particles[i];
+      for (let i = 0; i < tunnelParticles.length; i++) {
+        let p = tunnelParticles[i];
         p.z -= 5;
 
         if (p.z <= 0) {
@@ -389,16 +472,60 @@
           ctx.fillText(p.char, px, py);
         }
       }
-      requestAnimationFrame(drawTunnel);
-    }
-    drawTunnel();
 
-    /* --- INTERAÇÃO COM A LAIN (GLITCH) --- */
+      for (let i = bigBangParticles.length - 1; i >= 0; i--) {
+        let p = bigBangParticles[i];
+        
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.98;
+        p.vy *= 0.98;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          bigBangParticles.splice(i, 1);
+          continue;
+        }
+
+        const size = p.size;
+        ctx.font = `bold ${size}px monospace`;
+        
+        const colorPulse = Math.sin(Date.now() * 0.05 + i) * 0.5 + 0.5;
+        const r = 0;
+        const g = Math.floor(255 * (1 - colorPulse * 0.3));
+        const b = Math.floor(102 + colorPulse * 153);
+
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${p.alpha})`;
+        ctx.shadowBlur = 15 * p.alpha;
+        ctx.shadowColor = `rgba(${r}, ${g}, ${b}, ${p.alpha * 0.5})`;
+        ctx.fillText(p.char, p.x, p.y);
+        ctx.shadowBlur = 0;
+      }
+
+      requestAnimationFrame(drawWired);
+    }
+    drawWired();
+
+    /* --- INTERAÇÃO COM A LAIN --- */
+    function handleLainInteraction(event) {
+      const lainImg = document.getElementById('lainImage');
+
+      triggerLainGlitch();
+      startBigBangEffect();
+
+      setTimeout(() => {
+        lainImg.classList.add('lain-hidden');
+      }, 300);
+
+      setTimeout(() => {
+        lainImg.classList.remove('lain-hidden');
+      }, 2500);
+    }
+
     function triggerLainGlitch() {
       const lainImg = document.getElementById('lainImage');
       lainImg.classList.add('glitch-active');
       
-      // Som sintético de ruído usando Web Audio API
       try {
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = audioCtx.createOscillator();
@@ -432,6 +559,13 @@
 
     function closeModal(id) {
       document.getElementById(id).style.display = 'none';
+      
+      // Para/reinicia o iframe ao fechar a modal do áudio
+      if(id === 'modalAudio') {
+        const iframe = document.querySelector('#modalAudio iframe');
+        const iframeSrc = iframe.src;
+        iframe.src = iframeSrc;
+      }
     }
 
     /* --- TERMINAL COPLAND OS INTERATIVO --- */
@@ -439,14 +573,15 @@
     const termOutput = document.getElementById('termOutput');
 
     const responses = {
-      'ajuda': 'Comandos: conectar, quem e voce, onde estou, sentir, layer, navi, knights',
+      'ajuda': 'Comandos: conectar, quem e voce, onde estou, sentir, layer, navi, knights, duvet',
       'conectar': 'Você busca sinal ou presença humana de verdade?',
       'quem e voce': 'Apenas um eco no Wired. E você, quem é longe da tela?',
       'onde estou': 'Na rede. Mas onde está a sua mente agora?',
       'sentir': 'Dados não transmitem calor humano.',
       'layer': 'Layer 01: Wired | Layer 05: Distortion | Layer 10: Love | Layer 13: Ego',
       'navi': 'Hardware: Copland OS - Processador de Sintonia Neural. Status: Conectado à rede, desconectado do corpo.',
-      'knights': 'Knights of the Eastern Computerex: "Nós apenas libertamos a informação."'
+      'knights': 'Knights of the Eastern Computerex: "Nós apenas libertamos a informação."',
+      'duvet': 'Abertura do canal de áudio... Use o botão "Áudio: Duvet" na barra superior.'
     };
 
     termInput.addEventListener('keydown', (e) => {
