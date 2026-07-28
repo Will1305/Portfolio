@@ -63,3 +63,8 @@ Use Live Server no VS Code ou outro servidor local. Isso garante o funcionamento
 - Lazy loading e decodificação assíncrona em imagens não prioritárias.
 - Suporte a `prefers-reduced-motion`.
 - Conteúdo, contatos e página Project Lain preservados.
+
+
+## Revisão v10.1 — menu mobile
+
+Corrigido o recorte causado por `overflow: hidden` e o conflito entre `position: fixed` e `backdrop-filter` no cabeçalho móvel. A página Project Lain e os conteúdos foram preservados.

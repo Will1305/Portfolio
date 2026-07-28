@@ -114,19 +114,26 @@ body.menu-open {
   .site-header {
     z-index: 1300;
     isolation: auto;
+    /* O overflow:hidden do efeito glitch recortava o menu no mobile. */
+    overflow: visible !important;
   }
 
   .mobile-menu-btn { display: inline-flex !important; }
 
   #navMenu {
-    position: fixed !important;
-    top: var(--header, 78px) !important;
+    /*
+     * O backdrop-filter do cabeçalho cria um bloco de referência para filhos
+     * fixed em navegadores móveis. O painel absoluto evita esse conflito.
+     */
+    position: absolute !important;
+    top: 100% !important;
     right: 0 !important;
-    bottom: 0 !important;
+    bottom: auto !important;
     left: auto !important;
     z-index: 1301 !important;
     display: flex !important;
     width: min(86vw, 390px) !important;
+    height: calc(100dvh - var(--header, 78px));
     max-height: calc(100dvh - var(--header, 78px));
     padding: 22px 20px 34px !important;
     overflow-y: auto;
@@ -176,7 +183,11 @@ body.menu-open {
   .site-header { min-height: var(--header); padding-inline: 5%; }
   .brand-logo { width: 46px; height: 46px; }
   .mobile-menu-btn { width: 43px; height: 43px; }
-  #navMenu { top: var(--header) !important; max-height: calc(100dvh - var(--header)); }
+  #navMenu {
+    top: 100% !important;
+    height: calc(100dvh - var(--header));
+    max-height: calc(100dvh - var(--header));
+  }
 
   .hero-actions, .music-tabs, .portfolio-toolbar {
     justify-content: center;
