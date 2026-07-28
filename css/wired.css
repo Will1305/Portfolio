@@ -645,3 +645,64 @@ body.modal-open .wired-word {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* =========================================================
+   v13 — CORREÇÃO CIRÚRGICA DE VIEWPORT / ALINHAMENTO DA LAIN
+   Mantém a estrutura existente e corrige apenas posicionamento.
+   ========================================================= */
+
+html,
+body {
+  min-width: 100%;
+  max-width: 100%;
+  min-height: 100%;
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y;
+}
+
+.scanlines,
+.scanline-bar,
+#wired-bg,
+.wired-words {
+  width: 100%;
+  height: 100%;
+}
+
+.viewport {
+  width: 100%;
+  max-width: 100%;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+/* A base da personagem deve encostar exatamente na margem inferior. */
+.lain-container {
+  margin-top: auto;
+  margin-bottom: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.lain-img {
+  align-self: flex-end;
+  margin-bottom: -1px;
+}
+
+@media (max-width: 700px) {
+  .viewport {
+    padding-bottom: 0;
+  }
+
+  .lain-container {
+    margin-top: auto;
+    min-height: 0;
+  }
+
+  .lain-img {
+    height: 100%;
+    width: auto;
+    max-height: 100%;
+    max-width: 100%;
+    object-position: center bottom;
+  }
+}

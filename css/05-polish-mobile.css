@@ -441,3 +441,52 @@ a,
     text-align: center;
   }
 }
+
+/* =========================================================
+   v13 — FIXAÇÃO DA TELA DE BOOT E DO RESET NO VIEWPORT REAL
+   ========================================================= */
+
+.wired-transition {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100dvh;
+  max-width: none !important;
+  display: grid;
+  place-items: center;
+  margin: 0 !important;
+  transform: none !important;
+  box-sizing: border-box;
+  isolation: isolate;
+}
+
+.wired-transition .boot-box {
+  position: relative;
+  inset: auto;
+  width: min(560px, calc(100vw - 32px));
+  max-width: 100%;
+  margin: 0 auto;
+  transform-origin: center;
+  contain: paint;
+}
+
+.reset-signals {
+  position: fixed !important;
+  top: auto !important;
+  left: auto !important;
+  right: max(18px, env(safe-area-inset-right)) !important;
+  bottom: max(18px, env(safe-area-inset-bottom)) !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 650px) {
+  .wired-transition .boot-box {
+    width: min(440px, calc(100vw - 24px));
+  }
+
+  .reset-signals {
+    right: max(12px, env(safe-area-inset-right)) !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+  }
+}
