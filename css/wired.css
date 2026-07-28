@@ -1,0 +1,503 @@
+/*
+ * wired.css
+ * Estilos exclusivos da experiência Project Lain / The Wired.
+ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body, html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #020503;
+  color: #00ff66;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+/* OVERLAY DE SCANLINES E ESTÁTICA CRT */
+.scanlines {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 10;
+  background: linear-gradient( rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50% );
+  background-size: 100% 4px;
+  opacity: 0.6;
+}
+
+/* LINHA DE SCANNER EM MOVIMENTO */
+.scanline-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 8px;
+  background: rgba(0, 255, 102, 0.15);
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 11;
+  animation: scanlineMove 8s linear infinite;
+}
+@keyframes scanlineMove {
+  0% {
+    top: -10px;
+  }
+
+  100% {
+    top: 100vh;
+  }
+}
+
+/* CANVAS 3D MATRIX TUNNEL */
+#wired-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  background-color: #020503;
+}
+
+/* CONTAINER PRINCIPAL */
+.viewport {
+  position: relative;
+  z-index: 2;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20px;
+}
+
+/* HEADER FIXO */
+.header-title {
+  position: relative;
+  letter-spacing: 4px;
+  font-size: 1.3rem;
+  text-shadow: 0 0 10px #00ff66;
+  background: rgba(0, 10, 5, 0.75);
+  padding: 5px 15px;
+  border: 1px solid #00ff66;
+  border-radius: 3px;
+  text-align: center;
+  z-index: 5;
+}
+
+/* LAIN GRANDE NO CANTO INFERIOR */
+.lain-container {
+  position: relative;
+  width: 100%;
+  height: 60vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.lain-img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 0 20px rgba(0, 255, 102, 0.4));
+  animation: hairSway 3.5s ease-in-out infinite alternate, staticFlicker 0.12s infinite;
+  transform-origin: bottom center;
+  transition: transform 0.1s, opacity 0.5s ease-out;
+}
+
+/* CLASSE PARA OCULTAR A LAIN APÓS O BIG BANG */
+.lain-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* CLASSE DE GLITCH AO CLICAR NA LAIN */
+.glitch-active {
+  filter: invert(1) hue-rotate(90deg) drop-shadow(0 0 30px #00f3ff) !important;
+  transform: scale(1.05) skewX(5deg) !important;
+}
+@keyframes hairSway {
+  0% {
+    transform: skewX(-1.5deg) scaleY(1);
+  }
+
+  100% {
+    transform: skewX(1.5deg) scaleY(1.02);
+  }
+}
+@keyframes staticFlicker {
+  0% {
+    opacity: 0.92;
+    filter: drop-shadow(0 0 15px rgba(0, 255, 102, 0.3));
+  }
+
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 25px rgba(0, 255, 102, 0.6));
+  }
+
+  100% {
+    opacity: 0.88;
+    filter: drop-shadow(0 0 18px rgba(0, 255, 102, 0.35));
+  }
+}
+
+/* BARRA DE NAVEGAÇÃO */
+.nav-bar {
+  position: relative;
+  margin-top: 15px;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 12px;
+  z-index: 60;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0 10px;
+}
+
+.btn-cyber, .btn-return {
+  background: rgba(0, 20, 10, 0.85);
+  color: #00ff66;
+  border: 1px solid #00ff66;
+  padding: 10px 18px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-cyber:hover {
+  background: #00ff66;
+  color: #020503;
+  box-shadow: 0 0 20px #00ff66;
+}
+
+.btn-return {
+  border-color: #00f3ff;
+  color: #00f3ff;
+  box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+}
+
+.btn-return:hover {
+  background: #00f3ff;
+  color: #020503;
+  box-shadow: 0 0 20px #00f3ff;
+}
+
+/* JANELAS MODAIS */
+.modal {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 580px;
+  background: rgba(2, 12, 6, 0.95);
+  border: 1px solid #00ff66;
+  box-shadow: 0 0 25px rgba(0, 255, 102, 0.4);
+  padding: 25px;
+  z-index: 100;
+  border-radius: 4px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #00ff66;
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+  font-weight: bold;
+}
+
+.btn-close {
+  background: transparent;
+  border: none;
+  color: #00ff66;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.btn-close:hover {
+  color: #ff3366;
+}
+
+/* TERMINAL */
+.terminal-output {
+  height: 200px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.terminal-input-line {
+  display: flex;
+  border-top: 1px dashed rgba(0, 255, 102, 0.4);
+  padding-top: 8px;
+}
+
+.terminal-input-line span {
+  margin-right: 8px;
+}
+
+input[type="text"] {
+  background: transparent;
+  border: none;
+  color: #00ff66;
+  font-family: inherit;
+  font-size: 0.9rem;
+  width: 100%;
+  outline: none;
+}
+
+/* FRASES */
+.quote-list p {
+  margin: 12px 0;
+  font-style: italic;
+  color: #00f3ff;
+  text-shadow: 0 0 5px #00f3ff;
+  line-height: 1.4;
+  border-left: 2px solid #00f3ff;
+  padding-left: 10px;
+}
+
+.crypto-container {
+  text-align: center;
+  font-size: 1.05rem;
+  color: #00f3ff;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.4;
+}
+
+/* CONTAINER DO EMBED SPOTIFY */
+.spotify-container {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* AJUSTES RESPONSIVOS EXTRAS PARA TELAS MUITO ESTREITAS */
+@media (max-width: 480px) {
+  .header-title {
+    font-size: 0.95rem;
+    letter-spacing: 2px;
+    padding: 4px 8px;
+  }
+
+  .lain-container {
+    height: 52vh;
+  }
+}
+
+/* PALAVRAS-FANTASMA DA WIRED */
+.wired-words {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.wired-word {
+  position: absolute;
+  color: rgba(0,255,102,.72);
+  font: 700 clamp(.65rem,1.3vw,1rem) 'Courier New',monospace;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px #00ff66;
+  opacity: 0;
+  animation: wordSignal var(--duration,7s) steps(2,end) forwards;
+}
+@keyframes wordSignal {
+  0%,100% {
+    opacity:0;
+    filter:blur(3px);
+    transform:translate(0,0) scale(.9)
+  }
+
+  12%,65% {
+    opacity:.72;
+    filter:blur(0);
+    transform:translate(var(--dx,0),var(--dy,0)) scale(1)
+  }
+
+  68% {
+    transform:translate(calc(var(--dx,0) + 5px),var(--dy,0));
+    text-shadow:-3px 0 #00f3ff,3px 0 #ff3366
+  }
+
+  72% {
+    opacity:.15
+  }
+
+  76% {
+    opacity:.8
+  }
+}
+
+22% {
+  opacity:.72;
+  filter:blur(0);
+  transform:translateY(0) scale(1);
+}
+
+68% {
+  opacity:.72;
+  filter:blur(0);
+  transform:translate(var(--dx,0),var(--dy,0)) scale(1);
+}
+
+100% {
+  opacity:0;
+  filter:blur(6px);
+  transform:translateY(-8px) scale(1.02);
+  letter-spacing:.3em;
+}
+}
+
+.spotify-note {
+  margin-top: 10px;
+  color:#00f3ff;
+  font-size:.75rem;
+  line-height:1.45;
+  text-align:center;
+}
+
+.duvet-actions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px;
+  margin-top:12px;
+}
+
+.duvet-actions a {
+  text-decoration:none;
+}
+
+.btn-cyber,.btn-return {
+  border-radius:8px;
+  backdrop-filter:blur(8px);
+  position:relative;
+  overflow:hidden;
+}
+
+.btn-cyber::after,.btn-return::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.18),transparent 70%);
+  transform:translateX(-130%);
+  transition:.45s;
+}
+
+.btn-cyber:hover::after,.btn-return:hover::after {
+  transform:translateX(130%);
+}
+
+.modal {
+  background: rgba(1, 10, 6, 0.985);
+  box-shadow: 0 0 0 100vmax rgba(0, 3, 1, 0.62), 0 0 38px rgba(0,255,102,.34);
+  backdrop-filter: blur(12px);
+}
+
+body.modal-open .wired-words {
+  opacity: .08;
+  filter: blur(4px);
+}
+
+body.modal-open .wired-word {
+  animation-play-state: paused;
+}
+
+.audio-channel-copy {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid rgba(0,243,255,.28);
+  background: rgba(0,243,255,.055);
+  text-align: left;
+  line-height: 1.55;
+}
+
+.audio-channel-copy strong {
+  color:#00f3ff;
+  letter-spacing:.08em;
+}
+
+.audio-channel-copy p {
+  margin:7px 0;
+  color:#b9fbe0;
+  font-size:.84rem;
+}
+
+.audio-channel-copy small {
+  color:#7fbfa6;
+}
+
+/* WIRED SOUL v5 — AUDIO CHANNEL EM COLUNA */
+#modalSpotify {
+  max-width: 620px;
+}
+
+#modalSpotify .spotify-container.audio-stack {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:16px;
+  margin-top:10px;
+}
+
+#modalSpotify .duvet-player {
+  display:block;
+  width:100%;
+  border:1px solid #00ff66;
+  border-radius:12px;
+  background:#08110c;
+}
+
+#modalSpotify .audio-channel-copy {
+  width:100%;
+  margin:0;
+  padding:15px 17px;
+  text-align:left;
+}
+
+#modalSpotify .audio-channel-copy p {
+  margin:8px 0;
+}
+
+#modalSpotify .duvet-actions {
+  display:flex;
+  justify-content:center;
+  width:100%;
+  margin:0;
+}
+
+#modalSpotify .duvet-actions .btn-cyber {
+  width:100%;
+  max-width:330px;
+  text-align:center;
+}

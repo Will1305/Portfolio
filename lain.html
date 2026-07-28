@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <link href="assets/icons/favicon.png" rel="icon"/>
+  <title>
+   Project Lain // The Wired // Big Bang
+  </title>
+  <link href="css/wired.css" rel="stylesheet"/>
+ </head>
+ <body>
+  <script src="js/wired-access.js"></script>
+  <div class="scanlines">
+  </div>
+  <div class="scanline-bar">
+  </div>
+  <canvas id="wired-bg">
+  </canvas>
+  <div aria-hidden="true" class="wired-words" id="wiredWords">
+  </div>
+  <div class="viewport">
+   <div class="header-title">
+    PROJECT LAIN // LAYER 00: THE WIRED
+   </div>
+   <div class="nav-bar">
+    <button class="btn-cyber" onclick="openModal('modalTerminal')">
+     Navi Terminal
+    </button>
+    <button class="btn-cyber" onclick="openModal('modalFrases')">
+     Pensamentos
+    </button>
+    <button class="btn-cyber" onclick="openModal('modalConectar')">
+     Sinal de Protocolo
+    </button>
+    <button class="btn-cyber" onclick="openModal('modalSpotify')">
+     Áudio: Duvet
+    </button>
+    <a class="btn-return" href="index.html">
+     Voltar para o Mundo Real
+    </a>
+   </div>
+   <div class="lain-container" onclick="handleLainInteraction(event)" title="Clique para interagir com a Lain">
+    <img alt="Lain" class="lain-img" id="lainImage" src="assets/images/Lain.png"/>
+   </div>
+   <div class="modal" id="modalTerminal">
+    <div class="modal-header">
+     <span>
+      NAVI_OS_v7.32 // COPLAND
+     </span>
+     <button class="btn-close" onclick="closeModal('modalTerminal')">
+      [X]
+     </button>
+    </div>
+    <div class="terminal-output" id="termOutput">
+     <div>
+      COPLAND OS: Conexão estabelecida com o Wired...
+     </div>
+     <div>
+      Digite
+      <span style="color:#00f3ff">
+       'ajuda'
+      </span>
+      para ver os comandos disponíveis.
+     </div>
+    </div>
+    <div class="terminal-input-line">
+     <span>
+      &gt;
+     </span>
+     <input autocomplete="off" id="termInput" placeholder="Digite um comando..." type="text"/>
+    </div>
+   </div>
+   <div class="modal" id="modalFrases">
+    <div class="modal-header">
+     <span>
+      REGISTROS E PENSAMENTOS // THE WIRED
+     </span>
+     <button class="btn-close" onclick="closeModal('modalFrases')">
+      [X]
+     </button>
+    </div>
+    <div class="quote-list">
+     <p>
+      "Na Rede, todos estão conectados. Mas quantos estão presentes?"
+     </p>
+     <p>
+      "Você me ouve, mas você me escuta?"
+     </p>
+     <p>
+      "Eu sei o que você está pensando, mas eu não sinto o que você está sentindo."
+     </p>
+     <p>
+      "Um terminal, mil vozes. Quantos corações?"
+     </p>
+     <p>
+      "Não importa onde você vá, todos estão sempre conectados."
+     </p>
+     <p>
+      "Na Rede, você pode ser quem quiser. Mas quem é você de verdade quando desliga a tela?"
+     </p>
+    </div>
+   </div>
+   <div class="modal" id="modalConectar">
+    <div class="modal-header">
+     <span>
+      DESCRIPTOGRAFANDO SINAL...
+     </span>
+     <button class="btn-close" onclick="closeModal('modalConectar')">
+      [X]
+     </button>
+    </div>
+    <div class="crypto-container" id="cryptoText">
+     Iniciando descriptografia do sinal...
+    </div>
+   </div>
+   <!-- MODAL DO SPOTIFY -->
+   <div class="modal" id="modalSpotify">
+    <div class="modal-header">
+     <span>
+      AUDIO CHANNEL // DUVET — BÔA
+     </span>
+     <button class="btn-close" onclick="closeModal('modalSpotify')">
+      [X]
+     </button>
+    </div>
+    <div class="spotify-container audio-stack">
+     <iframe allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen="" class="duvet-player" frameborder="0" height="152" loading="lazy" src="https://open.spotify.com/embed/track/42qNWdLKCI41S4uzfamhFM?utm_source=generator&amp;theme=0" width="100%">
+     </iframe>
+     <div class="audio-channel-copy">
+      <strong>
+       SINAL DE ÁUDIO ESTABELECIDO
+      </strong>
+      <p>
+       Uma música sobre memória, distância e a dificuldade de realmente ser ouvido.
+      </p>
+      <small>
+       Entre na sua conta do Spotify no navegador para ouvir a faixa completa.
+      </small>
+     </div>
+     <div class="duvet-actions">
+      <a class="btn-cyber" href="https://open.spotify.com/track/42qNWdLKCI41S4uzfamhFM" rel="noopener noreferrer" target="_blank">
+       Abrir Duvet no Spotify
+      </a>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script src="js/wired.js"></script>
+ </body>
+</html>
