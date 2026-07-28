@@ -7,7 +7,7 @@
   <title>
    Project Lain // The Wired // Big Bang
   </title>
-  <link href="css/wired.css" rel="stylesheet"/>
+  <link href="css/wired.css?v=11.0" rel="stylesheet"/>
  </head>
  <body>
   <script src="js/wired-access.js"></script>
@@ -41,7 +41,7 @@
     </a>
    </div>
    <div class="lain-container" onclick="handleLainInteraction(event)" title="Clique para interagir com a Lain">
-    <img alt="Lain" class="lain-img" id="lainImage" src="assets/images/Lain.png"/>
+    <img alt="Lain" class="lain-img" decoding="async" fetchpriority="high" id="lainImage" src="assets/images/Lain.png"/>
    </div>
    <div class="modal" id="modalTerminal">
     <div class="modal-header">
@@ -146,6 +146,6 @@
     </div>
    </div>
   </div>
-  <script src="js/wired.js"></script>
+  <script src="js/wired.js?v=11.0"></script>
  </body>
 </html>

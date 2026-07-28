@@ -218,3 +218,110 @@ body.menu-open {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* =========================================================
+   TRANSIÇÃO DE ENTRADA NA WIRED — MOBILE E TELAS BAIXAS
+   Mantém o conteúdo original e adapta somente a apresentação.
+   ========================================================= */
+
+.wired-transition {
+  padding:
+    max(18px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.wired-transition .boot-box {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 36px);
+  overflow: hidden;
+  padding: clamp(22px, 5vw, 32px);
+  contain: layout paint;
+}
+
+.wired-transition #bootText {
+  min-height: 1.5em;
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.wired-transition .boot-bar {
+  width: 100%;
+  margin-top: 18px;
+  transform: translateZ(0);
+}
+
+.wired-transition.active .boot-box {
+  animation: wiredBootIn .34s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes wiredBootIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 650px), (max-height: 560px) {
+  .wired-transition {
+    place-items: center;
+  }
+
+  .wired-transition .boot-box {
+    width: min(100%, 440px);
+    max-height: calc(100dvh - 28px);
+    padding: clamp(18px, 5vw, 24px);
+  }
+
+  .wired-transition #bootText {
+    font-size: clamp(.76rem, 3.4vw, .95rem);
+    letter-spacing: .035em;
+  }
+}
+
+@media (max-width: 390px) {
+  .wired-transition {
+    padding-inline:
+      max(12px, env(safe-area-inset-left))
+      max(12px, env(safe-area-inset-right));
+  }
+
+  .wired-transition .boot-box {
+    width: 100%;
+  }
+}
+
+/* =========================================================
+   OTIMIZAÇÕES DE PINTURA E ROLAGEM
+   ========================================================= */
+
+@media (max-width: 980px) {
+  .mobile-menu-backdrop {
+    /* Blur amplo é caro em GPUs móveis; esta opacidade mantém o efeito. */
+    backdrop-filter: blur(2px);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .service-card,
+  .portfolio-card,
+  .music-card,
+  .btn,
+  .btn-submit,
+  .filter-btn,
+  .view-toggle,
+  .music-tab {
+    will-change: auto;
+  }
+}

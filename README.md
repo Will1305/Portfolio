@@ -68,3 +68,14 @@ Use Live Server no VS Code ou outro servidor local. Isso garante o funcionamento
 ## Revisão v10.1 — menu mobile
 
 Corrigido o recorte causado por `overflow: hidden` e o conflito entre `position: fixed` e `backdrop-filter` no cabeçalho móvel. A página Project Lain e os conteúdos foram preservados.
+
+
+## Revisão v11
+
+- Ajuste responsivo da transição de entrada na Wired.
+- Revisão da página Wired em telas estreitas e telas com pouca altura.
+- Redução adaptativa da carga de partículas em dispositivos móveis.
+- Pausa automática das animações quando a aba fica em segundo plano.
+- Redimensionamento do canvas agrupado por `requestAnimationFrame`.
+- Ajustes de pintura, rolagem interna e áreas de toque.
+- Nenhum texto ou conteúdo editorial foi alterado.

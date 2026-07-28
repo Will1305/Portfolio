@@ -358,25 +358,6 @@ input[type="text"] {
   }
 }
 
-22% {
-  opacity:.72;
-  filter:blur(0);
-  transform:translateY(0) scale(1);
-}
-
-68% {
-  opacity:.72;
-  filter:blur(0);
-  transform:translate(var(--dx,0),var(--dy,0)) scale(1);
-}
-
-100% {
-  opacity:0;
-  filter:blur(6px);
-  transform:translateY(-8px) scale(1.02);
-  letter-spacing:.3em;
-}
-}
 
 .spotify-note {
   margin-top: 10px;
@@ -500,4 +481,167 @@ body.modal-open .wired-word {
   width:100%;
   max-width:330px;
   text-align:center;
+}
+
+
+/* =========================================================
+   WIRED — AJUSTES DE FLUIDEZ E RESPONSIVIDADE
+   ========================================================= */
+
+#start-screen,
+.loading-screen,
+.boot-screen {
+  max-width: 100%;
+}
+
+.viewport {
+  min-height: 100dvh;
+  height: 100dvh;
+  padding:
+    max(20px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+}
+
+#wired-bg {
+  contain: strict;
+  transform: translateZ(0);
+}
+
+.lain-img {
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+.modal {
+  max-height: min(82dvh, 720px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 700px) {
+  .viewport {
+    justify-content: flex-start;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .header-title {
+    flex: 0 0 auto;
+    max-width: calc(100vw - 24px);
+    font-size: clamp(.72rem, 3.1vw, .95rem);
+    letter-spacing: clamp(1px, .55vw, 2px);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .nav-bar {
+    flex: 0 0 auto;
+    width: 100%;
+    max-height: 29dvh;
+    margin: 2px 0 0;
+    padding: 0 2px 4px;
+    gap: 7px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .btn-cyber,
+  .btn-return {
+    min-height: 42px;
+    padding: 9px 12px;
+    font-size: clamp(.67rem, 2.7vw, .78rem);
+    line-height: 1.25;
+    text-align: center;
+    touch-action: manipulation;
+  }
+
+  .lain-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    width: 100%;
+  }
+
+  .lain-img {
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .modal {
+    position: fixed;
+    top: 50%;
+    width: calc(100% - 24px);
+    max-height: calc(100dvh - 32px);
+    padding: 18px;
+  }
+
+  .modal-header {
+    gap: 12px;
+    align-items: flex-start;
+    overflow-wrap: anywhere;
+  }
+
+  .terminal-output {
+    height: min(32dvh, 200px);
+  }
+
+  #modalSpotify .duvet-player {
+    min-height: 152px;
+  }
+}
+
+@media (max-width: 420px), (max-height: 650px) {
+  .viewport {
+    gap: 7px;
+    padding-top: max(10px, env(safe-area-inset-top));
+  }
+
+  .header-title {
+    padding: 4px 7px;
+  }
+
+  .nav-bar {
+    max-height: 34dvh;
+  }
+
+  .btn-cyber,
+  .btn-return {
+    padding: 8px 10px;
+  }
+
+  .lain-container {
+    min-height: 34dvh;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .btn-cyber:hover,
+  .btn-return:hover {
+    background: rgba(0, 20, 10, .85);
+    color: inherit;
+    box-shadow: 0 0 10px rgba(0, 255, 102, .2);
+  }
+
+  .btn-cyber:active {
+    background: #00ff66;
+    color: #020503;
+  }
+
+  .btn-return:active {
+    background: #00f3ff;
+    color: #020503;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanline-bar,
+  .lain-img,
+  .wired-word {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

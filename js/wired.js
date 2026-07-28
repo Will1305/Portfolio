@@ -9,13 +9,23 @@
 
     let width = canvas.width = window.innerWidth;
     let height = canvas.height = window.innerHeight;
+    const compactDevice = window.matchMedia('(max-width: 700px), (pointer: coarse)').matches;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let resizeFrame = 0;
+    let animationFrame = 0;
+    let animationRunning = true;
 
-    window.addEventListener('resize', () => {
+    function resizeCanvas() {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
-    });
+    }
 
-    const numTunnelParticles = 300;
+    window.addEventListener('resize', () => {
+      window.cancelAnimationFrame(resizeFrame);
+      resizeFrame = window.requestAnimationFrame(resizeCanvas);
+    }, { passive: true });
+
+    const numTunnelParticles = reducedMotion ? 70 : (compactDevice ? 150 : 260);
     const tunnelParticles = [];
     const bigBangParticles = [];
     const chars = '0110100101101110LAINWIREDCONNECTCOPLANDKNIGHTSHUMANSOULLOVELOSTPROTOCOLPSYCHEEGO';
@@ -51,7 +61,8 @@
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
 
-      for (let i = 0; i < 500; i++) {
+      const amount = reducedMotion ? 100 : (compactDevice ? 260 : 420);
+      for (let i = 0; i < amount; i++) {
         bigBangParticles.push(createBigBangParticle(centerX, centerY));
       }
 
@@ -146,9 +157,33 @@
         ctx.shadowBlur = 0;
       }
 
-      requestAnimationFrame(drawWired);
+      if (animationRunning) {
+        animationFrame = window.requestAnimationFrame(drawWired);
+      }
     }
-    drawWired();
+
+    function startAnimationLoop() {
+      if (animationRunning && !animationFrame) {
+        animationFrame = window.requestAnimationFrame(() => {
+          animationFrame = 0;
+          drawWired();
+        });
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      animationRunning = !document.hidden;
+
+      if (!animationRunning) {
+        window.cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+        return;
+      }
+
+      startAnimationLoop();
+    });
+
+    startAnimationLoop();
 
     function handleLainInteraction(event) {
       const lainImg = document.getElementById('lainImage');
@@ -226,8 +261,15 @@
       wiredWords.appendChild(word);
       setTimeout(() => word.remove(), 10000);
     }
-    setInterval(emitWiredWord, 1100);
-    for (let i = 0; i < 5; i++) setTimeout(emitWiredWord, i * 450);
+    const wordInterval = compactDevice ? 1650 : 1100;
+    window.setInterval(() => {
+      if (!document.hidden && !reducedMotion) emitWiredWord();
+    }, wordInterval);
+
+    const initialWords = reducedMotion ? 1 : (compactDevice ? 3 : 5);
+    for (let i = 0; i < initialWords; i++) {
+      window.setTimeout(emitWiredWord, i * 450);
+    }
 
     const termInput = document.getElementById('termInput');
     const termOutput = document.getElementById('termOutput');
