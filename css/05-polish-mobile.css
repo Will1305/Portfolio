@@ -1,0 +1,201 @@
+/*
+ * 05-polish-mobile.css
+ * Correções mobile, acessibilidade e microinterações discretas.
+ * A página Project Lain não carrega este arquivo.
+ */
+
+:where(a, button, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+
+html.menu-is-open,
+body.menu-open {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.site-header {
+  transition: min-height .22s ease, padding .22s ease,
+    background-color .22s ease, box-shadow .22s ease;
+}
+
+.site-header.is-scrolled {
+  min-height: 66px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  background: rgba(2, 12, 27, .95);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .2);
+}
+
+.brand-logo img {
+  transition: transform .26s ease, filter .26s ease;
+}
+
+.brand-logo:hover img,
+.brand-logo:focus-visible img {
+  transform: scale(1.055) rotate(-2deg);
+  filter: brightness(1.08) drop-shadow(0 0 12px rgba(0, 210, 255, .45));
+}
+
+.mobile-menu-btn {
+  position: relative;
+  z-index: 1202;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform .18s ease, border-color .18s ease,
+    background-color .18s ease, box-shadow .18s ease;
+}
+
+.mobile-menu-btn:hover {
+  border-color: rgba(0, 210, 255, .85);
+  background: rgba(0, 210, 255, .15);
+  box-shadow: 0 0 18px rgba(0, 210, 255, .16);
+}
+
+.mobile-menu-btn:active { transform: scale(.94); }
+
+.mobile-menu-backdrop {
+  position: fixed;
+  inset: var(--header, 78px) 0 0;
+  z-index: 1098;
+  border: 0;
+  background: rgba(0, 5, 14, .7);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  backdrop-filter: blur(3px);
+  transition: opacity .22s ease, visibility .22s ease;
+}
+
+.mobile-menu-backdrop.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.btn, .btn-submit, .filter-btn, .view-toggle, .music-tab {
+  transition: transform .18s ease, box-shadow .22s ease,
+    border-color .22s ease, color .22s ease, background-color .22s ease;
+}
+
+.btn:active, .btn-submit:active, .filter-btn:active,
+.view-toggle:active, .music-tab:active {
+  transform: translateY(1px) scale(.98);
+}
+
+.service-card, .portfolio-card, .music-card {
+  transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease;
+}
+
+.form-group.is-valid input,
+.form-group.is-valid textarea { border-color: rgba(0, 255, 102, .55); }
+
+.form-group.is-invalid input,
+.form-group.is-invalid textarea { border-color: rgba(255, 68, 102, .7); }
+
+@media (hover:hover) and (pointer:fine) {
+  .service-card:hover, .portfolio-card:hover, .music-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(0, 210, 255, .34);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, .22);
+  }
+  .portfolio-card img, .music-card img { transition: transform .42s ease; }
+  .portfolio-card:hover img, .music-card:hover img { transform: scale(1.025); }
+}
+
+@media (max-width:980px) {
+  .site-header { isolation: isolate; }
+  .mobile-menu-btn { display: inline-flex !important; }
+
+  #navMenu {
+    position: fixed !important;
+    top: var(--header, 78px) !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    z-index: 1200 !important;
+    display: flex !important;
+    width: min(86vw, 390px) !important;
+    max-height: calc(100dvh - var(--header, 78px));
+    padding: 22px 20px 34px !important;
+    overflow-y: auto;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+    border-left: 1px solid rgba(0, 210, 255, .18);
+    border-bottom: 0 !important;
+    background: rgba(2, 12, 27, .985) !important;
+    box-shadow: -24px 0 55px rgba(0, 0, 0, .34);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(104%);
+    transition: transform .26s cubic-bezier(.22,1,.36,1),
+      opacity .2s ease, visibility .2s ease;
+  }
+
+  #navMenu.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+
+  #navMenu a {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 10px;
+    border-bottom: 1px solid rgba(255,255,255,.055);
+    font-size: .82rem;
+  }
+
+  #navMenu a::after { bottom: 5px; }
+  #navMenu .wired-nav { margin-top: 5px; }
+
+  .hero, .page-hero { min-height: auto; }
+  .section-wrap { width: min(var(--max), 90%); }
+  img { height: auto; }
+}
+
+@media (max-width:650px) {
+  :root { --header: 68px; }
+  .site-header { min-height: var(--header); padding-inline: 5%; }
+  .brand-logo { width: 46px; height: 46px; }
+  .mobile-menu-btn { width: 43px; height: 43px; }
+  #navMenu { top: var(--header) !important; max-height: calc(100dvh - var(--header)); }
+
+  .hero-actions, .music-tabs, .portfolio-toolbar {
+    justify-content: center;
+  }
+
+  .hero-actions .btn { width: min(100%, 330px); }
+  .footer-left, .footer-container, .contact-form { min-width: 0; }
+  .contact-info a, .contact-info span { overflow-wrap: anywhere; }
+  .qr-code { max-width: min(170px, 56vw); }
+
+  .lightbox-dialog { width: calc(100% - 20px); max-height: 92dvh; }
+  .lightbox-dialog img { max-height: 78dvh; object-fit: contain; }
+}
+
+@media (max-width:390px) {
+  #navMenu { width: 92vw !important; }
+  .section-wrap { width: 92%; }
+  .portfolio-toolbar { grid-template-columns: 1fr !important; }
+  .view-toggle, .music-tab { width: 100%; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

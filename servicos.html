@@ -16,6 +16,7 @@
   <link href="css/02-layout-components.css" rel="stylesheet"/>
   <link href="css/03-pages-responsive.css" rel="stylesheet"/>
   <link href="css/04-refinements.css" rel="stylesheet"/>
+  <link href="css/05-polish-mobile.css" rel="stylesheet"/>
  </head>
  <body data-page="servicos">
   <a class="skip-link" href="#conteudo">
@@ -25,9 +26,9 @@
   </div>
   <header class="site-header">
    <a aria-label="Início — William Alves" class="brand-logo signal-trigger" data-signal="eye" href="index.html" title="O olho observa">
-    <img alt="Logo de William Alves" src="assets/images/Logo.png"/>
+    <img alt="Logo de William Alves" decoding="async" src="assets/images/Logo.png"/>
    </a>
-   <button aria-expanded="false" aria-label="Abrir menu" class="mobile-menu-btn" id="menuToggle">
+   <button aria-controls="navMenu" aria-expanded="false" aria-label="Abrir menu" class="mobile-menu-btn" id="menuToggle" type="button">
     <i class="fas fa-bars">
     </i>
    </button>
@@ -159,7 +160,7 @@
      </h2>
      <div class="footer-contact-grid">
       <div class="qr-container">
-       <img alt="QR Code do WhatsApp" src="assets/images/QR CODE WPP.jpeg"/>
+       <img alt="QR Code do WhatsApp" decoding="async" loading="lazy" src="assets/images/QR CODE WPP.jpeg"/>
        <span>
         Escaneie para conversar
        </span>
@@ -243,6 +244,9 @@
     </div>
    </div>
   </div>
-  <script src="js/app.js"></script>
+  <script src="js/app.js">
+  </script>
+  <script src="js/ui-polish.js">
+  </script>
  </body>
 </html>

@@ -52,3 +52,14 @@ Os quatro arquivos principais de CSS são carregados nessa ordem. O arquivo `04-
 ## Teste local
 
 Use Live Server no VS Code ou outro servidor local. Isso garante o funcionamento consistente do `localStorage`, da API da Last.fm e dos formulários.
+
+
+## Versão v9 — polimento técnico
+
+- Menu mobile reconstruído com abertura lateral, backdrop, Escape e controle de foco.
+- Revisão dos breakpoints para telas pequenas.
+- Microinterações discretas em botões, cards, logo e cabeçalho.
+- Feedback visual de validação nos formulários.
+- Lazy loading e decodificação assíncrona em imagens não prioritárias.
+- Suporte a `prefers-reduced-motion`.
+- Conteúdo, contatos e página Project Lain preservados.

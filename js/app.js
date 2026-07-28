@@ -16,21 +16,65 @@ document.addEventListener('DOMContentLoaded', () => {
   // ========================================================
   const menu = document.getElementById('navMenu');
   const toggle = document.getElementById('menuToggle');
+
   if (toggle && menu) {
-    toggle.addEventListener('click', () => {
-      const open = menu.classList.toggle('active');
-      toggle.setAttribute('aria-expanded', String(open));
-      document.body.classList.toggle('menu-open', open);
-      const icon = toggle.querySelector('i');
-      if (icon) icon.className = open ? 'fas fa-times' : 'fas fa-bars';
+    const breakpoint = window.matchMedia('(max-width: 980px)');
+    const backdrop = document.createElement('button');
+    backdrop.type = 'button';
+    backdrop.className = 'mobile-menu-backdrop';
+    backdrop.setAttribute('aria-label', 'Fechar menu');
+    document.body.appendChild(backdrop);
+
+    const icon = toggle.querySelector('i');
+    let previousFocus = null;
+
+    function setMenu(open, returnFocus = false) {
+      const shouldOpen = Boolean(open && breakpoint.matches);
+      menu.classList.toggle('active', shouldOpen);
+      backdrop.classList.toggle('is-visible', shouldOpen);
+      document.body.classList.toggle('menu-open', shouldOpen);
+      document.documentElement.classList.toggle('menu-is-open', shouldOpen);
+      toggle.setAttribute('aria-expanded', String(shouldOpen));
+      toggle.setAttribute('aria-label', shouldOpen ? 'Fechar menu' : 'Abrir menu');
+      if (icon) icon.className = shouldOpen ? 'fas fa-times' : 'fas fa-bars';
+
+      if (shouldOpen) {
+        previousFocus = document.activeElement;
+        window.requestAnimationFrame(() => menu.querySelector('a')?.focus());
+      } else if (returnFocus && previousFocus instanceof HTMLElement) {
+        previousFocus.focus();
+      }
+    }
+
+    toggle.addEventListener('click', () => setMenu(!menu.classList.contains('active'), true));
+    backdrop.addEventListener('click', () => setMenu(false, true));
+
+    menu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => setMenu(false, false));
     });
-    menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-      menu.classList.remove('active');
-      document.body.classList.remove('menu-open');
-      toggle.setAttribute('aria-expanded', 'false');
-      const icon = toggle.querySelector('i');
-      if (icon) icon.className = 'fas fa-bars';
-    }));
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.classList.contains('active')) {
+        setMenu(false, true);
+      }
+
+      if (event.key === 'Tab' && menu.classList.contains('active')) {
+        const focusable = [toggle, ...menu.querySelectorAll('a[href], button:not([disabled])')];
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    breakpoint.addEventListener('change', event => {
+      if (!event.matches) setMenu(false, false);
+    });
   }
 
 
