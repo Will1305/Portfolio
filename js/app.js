@@ -28,7 +28,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const icon = toggle.querySelector('i');
     let previousFocus = null;
 
+    /*
+     * Em navegadores móveis, backdrop-filter/transform no cabeçalho pode fazer
+     * um elemento position:fixed se comportar como se estivesse preso ao header.
+     * Durante o modo mobile, o menu é movido somente em runtime para o body.
+     * A marcação HTML original permanece intacta e é restaurada no desktop.
+     */
+    const originalParent = menu.parentNode;
+    const originalNextSibling = menu.nextSibling;
+
+    function syncMenuPortal() {
+      if (breakpoint.matches) {
+        if (menu.parentNode !== document.body) document.body.appendChild(menu);
+      } else if (menu.parentNode !== originalParent) {
+        originalParent.insertBefore(menu, originalNextSibling);
+      }
+    }
+
+    syncMenuPortal();
+
     function setMenu(open, returnFocus = false) {
+      syncMenuPortal();
       const shouldOpen = Boolean(open && breakpoint.matches);
       menu.classList.toggle('active', shouldOpen);
       backdrop.classList.toggle('is-visible', shouldOpen);
@@ -73,7 +93,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     breakpoint.addEventListener('change', event => {
-      if (!event.matches) setMenu(false, false);
+      setMenu(false, false);
+      syncMenuPortal();
     });
   }
 
