@@ -706,3 +706,70 @@ body {
     object-position: center bottom;
   }
 }
+
+/* =========================================================
+   v14 — AJUSTES FINAIS DE ESTABILIDADE VISUAL
+   Mantém a estrutura original e corrige apenas posicionamento/animação.
+   ========================================================= */
+
+/* A linha passa a animar por transform, evitando a faixa verde gigante
+   causada pela animação da propriedade top em alguns navegadores/GPU. */
+.scanline-bar {
+  top: 0;
+  height: 3px;
+  opacity: .38;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(0, 255, 102, .08) 12%,
+    rgba(0, 255, 102, .34) 50%,
+    rgba(0, 255, 102, .08) 88%,
+    transparent 100%);
+  transform: translate3d(0, -6px, 0);
+  will-change: transform;
+  animation: scanlineMoveStable 8s linear infinite;
+}
+
+@keyframes scanlineMoveStable {
+  from { transform: translate3d(0, -6px, 0); }
+  to   { transform: translate3d(0, calc(100dvh + 6px), 0); }
+}
+
+/* A área da personagem ocupa somente o espaço realmente disponível.
+   O pequeno respiro superior impede que o cabelo encoste/corte no desktop,
+   enquanto a base continua rente à margem inferior. */
+.lain-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+  padding-top: clamp(10px, 1.7vh, 20px);
+  overflow: visible;
+}
+
+/* Lain totalmente estática: sem balanço, escala ou oscilação de opacidade. */
+.lain-img {
+  height: 100%;
+  max-height: 100%;
+  max-width: min(100vw, 1536px);
+  animation: none !important;
+  transform: none;
+  opacity: 1;
+  object-fit: contain;
+  object-position: center bottom;
+  will-change: auto;
+}
+
+@media (max-width: 700px) {
+  .viewport {
+    padding-top: max(14px, env(safe-area-inset-top));
+  }
+
+  .lain-container {
+    height: auto;
+    padding-top: 10px;
+  }
+
+  .lain-img {
+    max-width: 100vw;
+  }
+}

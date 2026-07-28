@@ -490,3 +490,51 @@ a,
     bottom: max(12px, env(safe-area-inset-bottom)) !important;
   }
 }
+
+/* =========================================================
+   v14 — MENU MOBILE ESTÁVEL DURANTE A ROLAGEM
+   ========================================================= */
+@media (max-width: 980px) {
+  /* O cabeçalho deixa de depender do sticky durante a abertura do painel. */
+  .site-header,
+  .site-header.is-scrolled {
+    position: fixed !important;
+    inset: 0 0 auto 0 !important;
+    width: 100%;
+    min-height: var(--header) !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    z-index: 1300 !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+
+  body {
+    padding-top: var(--header);
+  }
+
+  #navMenu,
+  #navMenu.active {
+    position: fixed !important;
+    top: var(--header) !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    transform-origin: right center;
+  }
+
+  .mobile-menu-backdrop {
+    inset: var(--header) 0 0 !important;
+  }
+
+  html.menu-is-open,
+  body.menu-open {
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+}
