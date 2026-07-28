@@ -124,12 +124,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const countFound = () => REQUIRED_SIGNALS.filter(signal => found.includes(signal)).length;
 
-  function resetSignals() {
+  function resetSignals(event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    const resetButton = document.getElementById('resetSignals');
+    if (resetButton) {
+      resetButton.disabled = true;
+      resetButton.classList.add('is-resetting');
+    }
+
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(LEGACY_KEY);
     found = [];
-    syncSignals();
+
+    /*
+     * A mensagem é criada antes da sincronização remover o botão.
+     * Isso evita que o elemento desapareça sob o toque e seja interpretado
+     * por alguns navegadores móveis como um segundo toque para aplicar zoom.
+     */
     toast('MEMÓRIA LIMPA', 'Os fragmentos foram apagados. O sinal voltou ao início.', true);
+
+    window.requestAnimationFrame(() => {
+      syncSignals();
+    });
   }
 
   function syncSignals() {
@@ -156,7 +176,12 @@ document.addEventListener('DOMContentLoaded', () => {
         reset.className = 'reset-signals';
         reset.type = 'button';
         reset.innerHTML = '<i class="fas fa-rotate-left"></i> Resetar sinais';
-        reset.addEventListener('click', resetSignals);
+        reset.setAttribute('aria-label', 'Resetar sinais encontrados');
+        reset.addEventListener('click', resetSignals, { passive: false });
+        reset.addEventListener('touchend', event => {
+          event.preventDefault();
+          reset.click();
+        }, { passive: false });
         document.body.appendChild(reset);
       } else if (!unlocked && reset) reset.remove();
     }

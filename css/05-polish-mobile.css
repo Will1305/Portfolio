@@ -325,3 +325,119 @@ body.menu-open {
     will-change: auto;
   }
 }
+
+
+/* =========================================================
+   v12 — SINAIS, TOASTS E ESTABILIDADE DO VIEWPORT MOBILE
+   ========================================================= */
+
+/*
+ * Impede que elementos fixos ou animações ampliem a largura da página.
+ * `clip` evita criar uma nova área de rolagem horizontal.
+ */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@supports (overflow: clip) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+}
+
+/* Botões interativos não devem ativar o zoom por toque duplo. */
+button,
+a,
+.signal-trigger,
+.reset-signals {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reset-signals {
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  max-width: calc(100vw - 36px);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  line-height: 1.2;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translateZ(0);
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+.reset-signals:active {
+  transform: translateZ(0) scale(.97);
+}
+
+.reset-signals.is-resetting,
+.reset-signals:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/*
+ * A região de avisos fica sempre presa à área visível, inclusive em celulares
+ * com barras de navegação, notch ou viewport visual redimensionado.
+ */
+.toast-region {
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  pointer-events: none;
+}
+
+.toast {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  pointer-events: auto;
+}
+
+.toast span {
+  display: block;
+  min-width: 0;
+  margin-top: 3px;
+  line-height: 1.45;
+}
+
+@media (max-width: 650px) {
+  .reset-signals {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-width: calc(100vw - 24px);
+    min-height: 46px;
+    padding: 11px 14px;
+    font-size: .68rem;
+  }
+
+  .toast-region {
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(70px + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: none;
+    gap: 8px;
+    transform: none;
+  }
+
+  .toast {
+    width: 100%;
+    padding: 13px 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .reset-signals {
+    white-space: normal;
+    text-align: center;
+  }
+}
