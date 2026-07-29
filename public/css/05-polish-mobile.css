@@ -1,0 +1,609 @@
+/*
+ * 05-polish-mobile.css
+ * Correções mobile, acessibilidade e microinterações discretas.
+ * A página Project Lain não carrega este arquivo.
+ */
+
+:where(a, button, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+
+html.menu-is-open,
+body.menu-open {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.site-header {
+  transition: min-height .22s ease, padding .22s ease,
+    background-color .22s ease, box-shadow .22s ease;
+}
+
+.site-header.is-scrolled {
+  min-height: 66px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  background: rgba(2, 12, 27, .95);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .2);
+}
+
+.brand-logo img {
+  transition: transform .26s ease, filter .26s ease;
+}
+
+.brand-logo:hover img,
+.brand-logo:focus-visible img {
+  transform: scale(1.055) rotate(-2deg);
+  filter: brightness(1.08) drop-shadow(0 0 12px rgba(0, 210, 255, .45));
+}
+
+.mobile-menu-btn {
+  position: relative;
+  z-index: 1202;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform .18s ease, border-color .18s ease,
+    background-color .18s ease, box-shadow .18s ease;
+}
+
+.mobile-menu-btn:hover {
+  border-color: rgba(0, 210, 255, .85);
+  background: rgba(0, 210, 255, .15);
+  box-shadow: 0 0 18px rgba(0, 210, 255, .16);
+}
+
+.mobile-menu-btn:active { transform: scale(.94); }
+
+.mobile-menu-backdrop {
+  position: fixed;
+  inset: var(--header, 78px) 0 0;
+  z-index: 1200;
+  border: 0;
+  background: rgba(0, 5, 14, .7);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  backdrop-filter: blur(3px);
+  transition: opacity .22s ease, visibility .22s ease;
+}
+
+.mobile-menu-backdrop.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.btn, .btn-submit, .filter-btn, .view-toggle, .music-tab {
+  transition: transform .18s ease, box-shadow .22s ease,
+    border-color .22s ease, color .22s ease, background-color .22s ease;
+}
+
+.btn:active, .btn-submit:active, .filter-btn:active,
+.view-toggle:active, .music-tab:active {
+  transform: translateY(1px) scale(.98);
+}
+
+.service-card, .portfolio-card, .music-card {
+  transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease;
+}
+
+.form-group.is-valid input,
+.form-group.is-valid textarea { border-color: rgba(0, 255, 102, .55); }
+
+.form-group.is-invalid input,
+.form-group.is-invalid textarea { border-color: rgba(255, 68, 102, .7); }
+
+@media (hover:hover) and (pointer:fine) {
+  .service-card:hover, .portfolio-card:hover, .music-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(0, 210, 255, .34);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, .22);
+  }
+  .portfolio-card img, .music-card img { transition: transform .42s ease; }
+  .portfolio-card:hover img, .music-card:hover img { transform: scale(1.025); }
+}
+
+@media (max-width:980px) {
+  /*
+   * O cabeçalho precisa formar a camada superior completa.
+   * Assim, o painel de navegação fica acima do backdrop e continua clicável.
+   */
+  .site-header {
+    z-index: 1300;
+    isolation: auto;
+    /* O overflow:hidden do efeito glitch recortava o menu no mobile. */
+    overflow: visible !important;
+  }
+
+  .mobile-menu-btn { display: inline-flex !important; }
+
+  #navMenu {
+    /*
+     * O backdrop-filter do cabeçalho cria um bloco de referência para filhos
+     * fixed em navegadores móveis. O painel absoluto evita esse conflito.
+     */
+    position: absolute !important;
+    top: 100% !important;
+    right: 0 !important;
+    bottom: auto !important;
+    left: auto !important;
+    z-index: 1301 !important;
+    display: flex !important;
+    width: min(86vw, 390px) !important;
+    height: calc(100dvh - var(--header, 78px));
+    max-height: calc(100dvh - var(--header, 78px));
+    padding: 22px 20px 34px !important;
+    overflow-y: auto;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+    border-left: 1px solid rgba(0, 210, 255, .18);
+    border-bottom: 0 !important;
+    background: rgba(2, 12, 27, .985) !important;
+    box-shadow: -24px 0 55px rgba(0, 0, 0, .34);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(104%);
+    transition: transform .26s cubic-bezier(.22,1,.36,1),
+      opacity .2s ease, visibility .2s ease;
+  }
+
+  #navMenu.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+
+  #navMenu a {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 10px;
+    border-bottom: 1px solid rgba(255,255,255,.055);
+    font-size: .82rem;
+  }
+
+  #navMenu a::after { bottom: 5px; }
+  #navMenu .wired-nav { margin-top: 5px; }
+
+  .hero, .page-hero { min-height: auto; }
+  .section-wrap { width: min(var(--max), 90%); }
+  img { height: auto; }
+}
+
+@media (max-width:650px) {
+  :root { --header: 68px; }
+  .site-header { min-height: var(--header); padding-inline: 5%; }
+  .brand-logo { width: 46px; height: 46px; }
+  .mobile-menu-btn { width: 43px; height: 43px; }
+  #navMenu {
+    top: 100% !important;
+    height: calc(100dvh - var(--header));
+    max-height: calc(100dvh - var(--header));
+  }
+
+  .hero-actions, .music-tabs, .portfolio-toolbar {
+    justify-content: center;
+  }
+
+  .hero-actions .btn { width: min(100%, 330px); }
+  .footer-left, .footer-container, .contact-form { min-width: 0; }
+  .contact-info a, .contact-info span { overflow-wrap: anywhere; }
+  .qr-code { max-width: min(170px, 56vw); }
+
+  .lightbox-dialog { width: calc(100% - 20px); max-height: 92dvh; }
+  .lightbox-dialog img { max-height: 78dvh; object-fit: contain; }
+}
+
+@media (max-width:390px) {
+  #navMenu { width: 92vw !important; }
+  .section-wrap { width: 92%; }
+  .portfolio-toolbar { grid-template-columns: 1fr !important; }
+  .view-toggle, .music-tab { width: 100%; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* =========================================================
+   TRANSIÇÃO DE ENTRADA NA WIRED — MOBILE E TELAS BAIXAS
+   Mantém o conteúdo original e adapta somente a apresentação.
+   ========================================================= */
+
+.wired-transition {
+  padding:
+    max(18px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.wired-transition .boot-box {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 36px);
+  overflow: hidden;
+  padding: clamp(22px, 5vw, 32px);
+  contain: layout paint;
+}
+
+.wired-transition #bootText {
+  min-height: 1.5em;
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.wired-transition .boot-bar {
+  width: 100%;
+  margin-top: 18px;
+  transform: translateZ(0);
+}
+
+.wired-transition.active .boot-box {
+  animation: wiredBootIn .34s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes wiredBootIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 650px), (max-height: 560px) {
+  .wired-transition {
+    place-items: center;
+  }
+
+  .wired-transition .boot-box {
+    width: min(100%, 440px);
+    max-height: calc(100dvh - 28px);
+    padding: clamp(18px, 5vw, 24px);
+  }
+
+  .wired-transition #bootText {
+    font-size: clamp(.76rem, 3.4vw, .95rem);
+    letter-spacing: .035em;
+  }
+}
+
+@media (max-width: 390px) {
+  .wired-transition {
+    padding-inline:
+      max(12px, env(safe-area-inset-left))
+      max(12px, env(safe-area-inset-right));
+  }
+
+  .wired-transition .boot-box {
+    width: 100%;
+  }
+}
+
+/* =========================================================
+   OTIMIZAÇÕES DE PINTURA E ROLAGEM
+   ========================================================= */
+
+@media (max-width: 980px) {
+  .mobile-menu-backdrop {
+    /* Blur amplo é caro em GPUs móveis; esta opacidade mantém o efeito. */
+    backdrop-filter: blur(2px);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .service-card,
+  .portfolio-card,
+  .music-card,
+  .btn,
+  .btn-submit,
+  .filter-btn,
+  .view-toggle,
+  .music-tab {
+    will-change: auto;
+  }
+}
+
+
+/* =========================================================
+   v12 — SINAIS, TOASTS E ESTABILIDADE DO VIEWPORT MOBILE
+   ========================================================= */
+
+/*
+ * Impede que elementos fixos ou animações ampliem a largura da página.
+ * `clip` evita criar uma nova área de rolagem horizontal.
+ */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@supports (overflow: clip) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+}
+
+/* Botões interativos não devem ativar o zoom por toque duplo. */
+button,
+a,
+.signal-trigger,
+.reset-signals {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reset-signals {
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  max-width: calc(100vw - 36px);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  line-height: 1.2;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translateZ(0);
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+.reset-signals:active {
+  transform: translateZ(0) scale(.97);
+}
+
+.reset-signals.is-resetting,
+.reset-signals:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/*
+ * A região de avisos fica sempre presa à área visível, inclusive em celulares
+ * com barras de navegação, notch ou viewport visual redimensionado.
+ */
+.toast-region {
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  pointer-events: none;
+}
+
+.toast {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  pointer-events: auto;
+}
+
+.toast span {
+  display: block;
+  min-width: 0;
+  margin-top: 3px;
+  line-height: 1.45;
+}
+
+@media (max-width: 650px) {
+  .reset-signals {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-width: calc(100vw - 24px);
+    min-height: 46px;
+    padding: 11px 14px;
+    font-size: .68rem;
+  }
+
+  .toast-region {
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(70px + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: none;
+    gap: 8px;
+    transform: none;
+  }
+
+  .toast {
+    width: 100%;
+    padding: 13px 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .reset-signals {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* =========================================================
+   v13 — FIXAÇÃO DA TELA DE BOOT E DO RESET NO VIEWPORT REAL
+   ========================================================= */
+
+.wired-transition {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100dvh;
+  max-width: none !important;
+  display: grid;
+  place-items: center;
+  margin: 0 !important;
+  transform: none !important;
+  box-sizing: border-box;
+  isolation: isolate;
+}
+
+.wired-transition .boot-box {
+  position: relative;
+  inset: auto;
+  width: min(560px, calc(100vw - 32px));
+  max-width: 100%;
+  margin: 0 auto;
+  transform-origin: center;
+  contain: paint;
+}
+
+.reset-signals {
+  position: fixed !important;
+  top: auto !important;
+  left: auto !important;
+  right: max(18px, env(safe-area-inset-right)) !important;
+  bottom: max(18px, env(safe-area-inset-bottom)) !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 650px) {
+  .wired-transition .boot-box {
+    width: min(440px, calc(100vw - 24px));
+  }
+
+  .reset-signals {
+    right: max(12px, env(safe-area-inset-right)) !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* =========================================================
+   v14 — MENU MOBILE ESTÁVEL DURANTE A ROLAGEM
+   ========================================================= */
+@media (max-width: 980px) {
+  /* O cabeçalho deixa de depender do sticky durante a abertura do painel. */
+  .site-header,
+  .site-header.is-scrolled {
+    position: fixed !important;
+    inset: 0 0 auto 0 !important;
+    width: 100%;
+    min-height: var(--header) !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    z-index: 1300 !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+
+  body {
+    padding-top: var(--header);
+  }
+
+  #navMenu,
+  #navMenu.active {
+    position: fixed !important;
+    top: var(--header) !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    transform-origin: right center;
+  }
+
+  .mobile-menu-backdrop {
+    inset: var(--header) 0 0 !important;
+  }
+
+  html.menu-is-open,
+  body.menu-open {
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+}
+
+
+/* =========================================================
+   v15 — MENU MOBILE FORA DO BLOCO DE CONTENÇÃO DO HEADER
+   O JavaScript move #navMenu para o body apenas no mobile.
+   ========================================================= */
+@media (max-width: 980px) {
+  body > #navMenu,
+  body > #navMenu.active {
+    position: fixed !important;
+    top: var(--header, 78px) !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    z-index: 1401 !important;
+    display: flex !important;
+    width: min(86vw, 390px) !important;
+    height: calc(100dvh - var(--header, 78px)) !important;
+    max-height: calc(100dvh - var(--header, 78px)) !important;
+    margin: 0 !important;
+    padding: 22px 20px max(28px, env(safe-area-inset-bottom)) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    border-left: 1px solid rgba(0, 210, 255, .18) !important;
+    border-bottom: 0 !important;
+    background: rgba(2, 12, 27, .99) !important;
+    box-shadow: -24px 0 55px rgba(0, 0, 0, .38) !important;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(104%, 0, 0) !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    contain: layout paint;
+  }
+
+  body > #navMenu.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) !important;
+  }
+
+  body > #navMenu a {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-height: 48px !important;
+  }
+
+  .mobile-menu-backdrop {
+    z-index: 1400 !important;
+  }
+
+  .site-header {
+    z-index: 1402 !important;
+  }
+
+  .mobile-menu-btn {
+    z-index: 1403 !important;
+  }
+}
+
+@media (max-width: 390px) {
+  body > #navMenu { width: 92vw !important; }
+}
