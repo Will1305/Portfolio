@@ -6,8 +6,21 @@
  * além de criar os links correspondentes para busca no Spotify.
  */
 
-const API_KEY = '56f6206f6f7a5423c4bae3f54b6f3a79';
+const LASTFM_API_ENDPOINT = '/api/lastfm';
         const USERNAME = 'Banana_Cosmica';
+
+        function buildLastFmUrl(method, parameters = {}) {
+            const url = new URL(LASTFM_API_ENDPOINT, window.location.origin);
+            url.searchParams.set('method', method);
+
+            Object.entries(parameters).forEach(([key, value]) => {
+                if (value !== undefined && value !== null && value !== '') {
+                    url.searchParams.set(key, String(value));
+                }
+            });
+
+            return url.toString();
+        }
 
         function filterMusicSection(type, btnElement) {
             document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
@@ -42,7 +55,7 @@ const API_KEY = '56f6206f6f7a5423c4bae3f54b6f3a79';
 
         async function getArtistAlbumImage(artistName) {
             try {
-                const url = `https://ws.audioscrobbler.com/2.0/?method=artist.gettopalbums&artist=${encodeURIComponent(artistName)}&api_key=${API_KEY}&format=json&limit=1`;
+                const url = buildLastFmUrl('artist.gettopalbums', { artist: artistName, limit: 1 });
                 const res = await fetch(url);
                 const data = await res.json();
                 if (data.topalbums && data.topalbums.album && data.topalbums.album.length > 0) {
@@ -58,7 +71,7 @@ const API_KEY = '56f6206f6f7a5423c4bae3f54b6f3a79';
         }
 
         async function fetchTopArtists() {
-            const url = `https://ws.audioscrobbler.com/2.0/?method=user.gettopartists&user=${USERNAME}&api_key=${API_KEY}&format=json&period=overall&limit=8`;
+            const url = buildLastFmUrl('user.gettopartists', { user: USERNAME, period: 'overall', limit: 8 });
             const container = document.getElementById('top-artists');
 
             try {
@@ -91,7 +104,7 @@ const API_KEY = '56f6206f6f7a5423c4bae3f54b6f3a79';
         }
 
         async function fetchTopAlbums() {
-            const url = `https://ws.audioscrobbler.com/2.0/?method=user.gettopalbums&user=${USERNAME}&api_key=${API_KEY}&format=json&period=overall&limit=8`;
+            const url = buildLastFmUrl('user.gettopalbums', { user: USERNAME, period: 'overall', limit: 8 });
             const container = document.getElementById('top-albums');
 
             try {
@@ -149,7 +162,7 @@ const API_KEY = '56f6206f6f7a5423c4bae3f54b6f3a79';
         }
 
         async function fetchRecentTracks() {
-            const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${USERNAME}&api_key=${API_KEY}&format=json&limit=10&extended=1`;
+            const url = buildLastFmUrl('user.getrecenttracks', { user: USERNAME, limit: 10, extended: 1 });
             const container = document.getElementById('recent-tracks');
 
             try {
