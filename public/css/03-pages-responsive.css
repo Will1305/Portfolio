@@ -1,0 +1,594 @@
+/*
+ * 03-pages-responsive.css
+ * Páginas, rodapé, animações e responsividade original.
+ *
+ * A ordem destes arquivos no HTML preserva a cascata do projeto original.
+ */
+
+.footer-container address>a,.footer-container address>p {
+  margin:0;
+  color:#c7d2df;
+  text-decoration:none
+}
+
+.footer-container address i {
+  width:24px;
+  color:var(--cyan)
+}
+
+.node-status {
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:3px 15px;
+  margin-top:16px;
+  padding:14px;
+  border:1px solid #00ff6622;
+  border-radius:10px;
+  font:12px Courier New
+}
+
+.node-status strong {
+  color:var(--green)
+}
+
+.node-status small {
+  grid-column:1/-1;
+  color:#6d7d92
+}
+
+.toast-region {
+  position:fixed;
+  right:20px;
+  bottom:20px;
+  z-index:3000;
+  display:grid;
+  gap:10px;
+  width:min(350px,calc(100vw - 40px))
+}
+
+.toast {
+  padding:14px;
+  border:1px solid #00d2ff55;
+  border-radius:11px;
+  background:#020c1bf2;
+  box-shadow:0 18px 50px #0008
+}
+
+.toast strong {
+  display:block;
+  color:var(--cyan)
+}
+
+.wired-transition {
+  position:fixed;
+  inset:0;
+  z-index:5000;
+  display:grid;
+  place-items:center;
+  visibility:hidden;
+  opacity:0;
+  background:#020503;
+  transition:.3s
+}
+
+.wired-transition.active {
+  visibility:visible;
+  opacity:1
+}
+
+.scanlines {
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(transparent 0 3px,#00ff6608 3px 4px)
+}
+
+.boot-box {
+  z-index:1;
+  width:min(560px,90%);
+  padding:28px;
+  border:1px solid var(--green);
+  color:var(--green);
+  font-family:Courier New;
+  text-align:center;
+  box-shadow:0 0 45px #00ff6633
+}
+
+.boot-bar {
+  height:4px;
+  background:#00ff6618;
+  overflow:hidden
+}
+
+.boot-bar span {
+  display:block;
+  width:30%;
+  height:100%;
+  background:var(--green);
+  animation:load 1s infinite
+}
+
+.reveal {
+  opacity:0;
+  transform:translateY(15px);
+  transition:.65s
+}
+
+.reveal.visible {
+  opacity:1;
+  transform:none
+}
+@keyframes scan {
+  from {
+    transform:translateY(-120%)
+  }
+
+  to {
+    transform:translateY(650%)
+  }
+}
+@keyframes glitch {
+  20% {
+    transform:translate(-5px,2px)
+  }
+
+  40% {
+    transform:translate(4px,-2px)
+  }
+
+  60% {
+    transform:translate(-3px,-1px)
+  }
+
+  80% {
+    transform:translate(2px,2px)
+  }
+}
+@keyframes load {
+  from {
+    transform:translateX(-130%)
+  }
+
+  to {
+    transform:translateX(420%)
+  }
+}
+@media(max-width:980px) {
+  nav {
+    position:absolute;
+    top:100%;
+    left:0;
+    right:0;
+    display:none;
+    flex-direction:column;
+    align-items:stretch;
+    padding:20px;
+    background:#020c1bf5;
+    border-bottom:1px solid var(--line)
+  }
+
+  nav.active {
+    display:flex
+  }
+
+  .mobile-menu-btn {
+    display:block
+  }
+
+  .hero {
+    grid-template-columns:1fr;
+    text-align:center
+  }
+
+  .hero-copy {
+    display:flex;
+    flex-direction:column;
+    align-items:center
+  }
+
+  .hero-lead {
+    max-width:760px
+  }
+
+  .profile-panel {
+    margin-top:10px
+  }
+
+  .card-grid {
+    grid-template-columns:repeat(2,1fr)
+  }
+
+  .about-layout {
+    grid-template-columns:1fr
+  }
+
+  .about-photo {
+    max-width:420px
+  }
+
+  .footer-container {
+    grid-template-columns:1fr
+  }
+
+  .music-grid {
+    grid-template-columns:repeat(2,1fr)
+  }
+}
+@media(max-width:650px) {
+  .hero,.page-hero {
+    padding-top:48px
+  }
+
+  .hero h1,.page-hero h1 {
+    font-size:2.6rem
+  }
+
+  .card-grid,.services-detailed,.grid-squares {
+    grid-template-columns:1fr
+  }
+
+  .signal-console {
+    grid-template-columns:1fr;
+    padding:25px
+  }
+
+  .portfolio-toolbar {
+    top:82px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    width:100%
+  }
+
+  .portfolio-toolbar button:last-child {
+    grid-column:1/-1
+  }
+
+  .footer-contact-grid {
+    grid-template-columns:1fr
+  }
+
+  .qr-container {
+    display:none
+  }
+
+  .music-grid {
+    grid-template-columns:1fr
+  }
+
+  .site-footer {
+    padding-inline:4%
+  }
+}
+
+/* ===== Bio & Signal Edition ===== */
+.brand-logo {
+  overflow:visible;
+  background:transparent
+}
+
+.brand-logo img {
+  width:46px;
+  height:46px;
+  object-fit:contain;
+  filter:drop-shadow(0 0 10px #00d2ff55);
+  transition:transform .25s ease,filter .25s ease
+}
+
+.brand-logo:hover img,.brand-logo.signal-found img {
+  transform:scale(1.08);
+  filter:drop-shadow(0 0 14px #00ff6690)
+}
+
+.bio-feature {
+  display:grid;
+  grid-template-columns:minmax(260px,.72fr) minmax(0,1.28fr);
+  gap:clamp(36px,7vw,90px);
+  align-items:center;
+  padding:40px 0 95px
+}
+
+.bio-portrait-wrap {
+  position:relative;
+  max-width:430px
+}
+
+.bio-portrait-wrap::before {
+  content:"";
+  position:absolute;
+  inset:18px -18px -18px 18px;
+  border:1px solid #00d2ff35;
+  border-radius:24px;
+  z-index:-1
+}
+
+.bio-portrait-wrap img {
+  width:100%;
+  aspect-ratio:4/5;
+  object-fit:cover;
+  border-radius:24px;
+  box-shadow:0 25px 70px #0009;
+  filter:saturate(.92) contrast(1.03)
+}
+
+.bio-portrait-wrap span {
+  position:absolute;
+  left:18px;
+  bottom:18px;
+  padding:8px 11px;
+  border:1px solid #00d2ff55;
+  border-radius:7px;
+  background:#020c1bd9;
+  color:var(--cyan);
+  font:700 .7rem Courier New;
+  letter-spacing:.12em
+}
+
+.bio-copy h2 {
+  margin:8px 0 22px;
+  font-size:clamp(2.2rem,4.5vw,4.2rem);
+  line-height:1;
+  letter-spacing:-.045em
+}
+
+.bio-copy>p:not(.console-label) {
+  color:#c6d1de;
+  font-size:1.06rem;
+  line-height:1.9
+}
+
+.bio-copy .btn {
+  margin-top:12px
+}
+
+.career-line {
+  padding-bottom:100px
+}
+
+.career-track {
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:14px
+}
+
+.career-track::before {
+  content:"";
+  position:absolute;
+  left:2%;
+  right:2%;
+  top:26px;
+  height:1px;
+  background:linear-gradient(90deg,var(--cyan),#4d66ff,var(--green));
+  opacity:.35
+}
+
+.career-track article {
+  position:relative;
+  padding:55px 18px 22px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:var(--surface);
+  min-height:210px
+}
+
+.career-track article::before {
+  content:"";
+  position:absolute;
+  top:21px;
+  left:19px;
+  width:11px;
+  height:11px;
+  border:3px solid #020c1b;
+  border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 14px #00d2ffaa
+}
+
+.career-track time {
+  display:block;
+  color:var(--cyan);
+  font:700 .74rem Courier New;
+  letter-spacing:.1em
+}
+
+.career-track strong {
+  display:block;
+  margin:10px 0 7px;
+  font-size:1rem
+}
+
+.career-track span {
+  color:var(--muted);
+  font-size:.86rem;
+  line-height:1.55
+}
+
+.form-status {
+  min-height:1.3em;
+  margin:0;
+  color:#9fb0c4;
+  font-size:.78rem;
+  text-transform:none
+}
+
+.form-status.success {
+  color:var(--green)
+}
+
+.form-status.error {
+  color:#ff6b86
+}
+
+.contact-form button[disabled] {
+  opacity:.65;
+  cursor:wait;
+  transform:none
+}
+
+/* A Wired interfere gradualmente no rodapé conforme o visitante avança. */
+.site-footer {
+  position:relative;
+  overflow:hidden;
+  isolation:isolate
+}
+
+.site-footer::before,.site-footer::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:-1;
+  opacity:0
+}
+
+body[data-page="sobre"] .site-footer::before {
+  opacity:.08;
+  background:repeating-linear-gradient(0deg,transparent 0 6px,#00d2ff20 6px 7px);
+  animation:footerDrift 7s steps(2) infinite
+}
+
+body[data-page="servicos"] .site-footer::before {
+  opacity:.14;
+  background:repeating-linear-gradient(0deg,transparent 0 5px,#00ff6625 5px 6px);
+  animation:footerDrift 4.5s steps(2) infinite
+}
+
+body[data-page="servicos"] .node-status strong {
+  animation:statusFlicker 5s steps(1) infinite
+}
+
+body[data-page="portfolio"] .site-footer::before {
+  opacity:.2;
+  background:repeating-linear-gradient(0deg,transparent 0 4px,#00ff6630 4px 5px);
+  animation:footerDrift 2.8s steps(2) infinite
+}
+
+body[data-page="portfolio"] .site-footer::after {
+  opacity:.12;
+  background:linear-gradient(90deg,transparent 0 44%,#00d2ff55 45%,transparent 46%);
+  animation:footerSweep 5s linear infinite
+}
+
+body[data-page="portfolio"] .footer-kicker,body[data-page="portfolio"] .node-status strong {
+  animation:textGlitchSoft 4.2s steps(1) infinite
+}
+
+body[data-page="musica"] .site-footer::before {
+  opacity:.28;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,#00ff6638 3px 4px);
+  animation:footerDrift 1.8s steps(2) infinite
+}
+
+body[data-page="musica"] .site-footer::after {
+  opacity:.18;
+  background:linear-gradient(90deg,transparent 0 20%,#00d2ff66 21%,transparent 22% 68%,#00ff6655 69%,transparent 70%);
+  animation:footerSweep 3.2s linear infinite
+}
+
+body[data-page="musica"] .footer-kicker,body[data-page="musica"] .node-status {
+  animation:textGlitchSoft 2.8s steps(1) infinite
+}
+@keyframes footerDrift {
+  0%,92%,100% {
+    transform:translate(0)
+  }
+
+  93% {
+    transform:translate(3px,-1px)
+  }
+
+  95% {
+    transform:translate(-4px,1px)
+  }
+
+  97% {
+    transform:translate(2px)
+  }
+}
+@keyframes footerSweep {
+  from {
+    transform:translateX(-110%)
+  }
+
+  to {
+    transform:translateX(110%)
+  }
+}
+@keyframes statusFlicker {
+  0%,88%,100% {
+    color:var(--green)
+  }
+
+  89% {
+    color:var(--cyan)
+  }
+
+  90% {
+    color:transparent
+  }
+
+  91% {
+    color:var(--green)
+  }
+}
+@keyframes textGlitchSoft {
+  0%,91%,100% {
+    transform:none;
+    text-shadow:none
+  }
+
+  92% {
+    transform:translateX(2px);
+    text-shadow:-2px 0 var(--cyan)
+  }
+
+  94% {
+    transform:translateX(-2px);
+    text-shadow:2px 0 var(--green)
+  }
+
+  96% {
+    transform:none;
+    text-shadow:none
+  }
+}
+@media(max-width:980px) {
+  .bio-feature {
+    grid-template-columns:1fr
+  }
+
+  .bio-portrait-wrap {
+    max-width:390px
+  }
+
+  .career-track {
+    grid-template-columns:repeat(2,1fr)
+  }
+
+  .career-track::before {
+    display:none
+  }
+}
+@media(max-width:650px) {
+  .bio-feature {
+    padding-bottom:70px
+  }
+
+  .career-track {
+    grid-template-columns:1fr
+  }
+
+  .career-track article {
+    min-height:auto;
+    padding-top:48px
+  }
+
+  .brand-logo img {
+    width:42px;
+    height:42px
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .site-footer::before,.site-footer::after,.footer-kicker,.node-status,.node-status strong {
+    animation:none!important
+  }
+}
