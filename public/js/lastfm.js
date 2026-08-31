@@ -53,6 +53,52 @@ const LASTFM_API_ENDPOINT = '/api/lastfm';
             return `https://open.spotify.com/search/${encodeURIComponent(query)}`;
         }
 
+        function buildSpotifyLookupUrl(type, query) {
+            const url = new URL('/api/spotify', window.location.origin);
+            url.searchParams.set('type', type);
+            url.searchParams.set('q', query);
+            return url.toString();
+        }
+
+        // Busca o link direto (página real) de um artista no Spotify.
+        // Se não encontrar, cai de volta para uma busca simples.
+        async function getSpotifyArtistUrl(artistName) {
+            try {
+                const res = await fetch(buildSpotifyLookupUrl('artist', artistName));
+                const data = await res.json();
+                return data.url || getSpotifySearchUrl(artistName);
+            } catch (e) {
+                console.error('Erro ao buscar link do artista no Spotify:', artistName, e);
+                return getSpotifySearchUrl(artistName);
+            }
+        }
+
+        // Busca o link direto (página real) de um álbum no Spotify.
+        async function getSpotifyAlbumUrl(albumName, artistName) {
+            try {
+                const query = `album:${albumName} artist:${artistName}`;
+                const res = await fetch(buildSpotifyLookupUrl('album', query));
+                const data = await res.json();
+                return data.url || getSpotifySearchUrl(`${albumName} ${artistName}`);
+            } catch (e) {
+                console.error('Erro ao buscar link do álbum no Spotify:', albumName, e);
+                return getSpotifySearchUrl(`${albumName} ${artistName}`);
+            }
+        }
+
+        // Busca o link direto (página real) de uma música no Spotify.
+        async function getSpotifyTrackUrl(trackName, artistName) {
+            try {
+                const query = `track:${trackName} artist:${artistName}`;
+                const res = await fetch(buildSpotifyLookupUrl('track', query));
+                const data = await res.json();
+                return data.url || getSpotifySearchUrl(`${trackName} ${artistName}`);
+            } catch (e) {
+                console.error('Erro ao buscar link da música no Spotify:', trackName, e);
+                return getSpotifySearchUrl(`${trackName} ${artistName}`);
+            }
+        }
+
         async function getArtistAlbumImage(artistName) {
             try {
                 const url = buildLastFmUrl('artist.gettopalbums', { artist: artistName, limit: 1 });
@@ -82,7 +128,7 @@ const LASTFM_API_ENDPOINT = '/api/lastfm';
                 
                 for (const artist of artists) {
                     const imgUrl = await getArtistAlbumImage(artist.name);
-                    const spotifyUrl = getSpotifySearchUrl(artist.name);
+                    const spotifyUrl = await getSpotifyArtistUrl(artist.name);
 
                     htmlBuffer += `
                         <a href="${spotifyUrl}" target="_blank" rel="noopener noreferrer" class="music-card" title="Ouvir ${artist.name} no Spotify">
@@ -113,12 +159,12 @@ const LASTFM_API_ENDPOINT = '/api/lastfm';
                 const albums = data.topalbums.album;
                 let htmlBuffer = '';
 
-                albums.forEach(album => {
+                for (const album of albums) {
                     const imgUrl = (album.image && album.image[3]['#text'] !== '') 
                         ? album.image[3]['#text'] 
                         : 'https://via.placeholder.com/300/020c1b/00d2ff?text=' + encodeURIComponent(album.name);
 
-                    const spotifyUrl = getSpotifySearchUrl(`${album.name} ${album.artist.name}`);
+                    const spotifyUrl = await getSpotifyAlbumUrl(album.name, album.artist.name);
 
                     htmlBuffer += `
                         <a href="${spotifyUrl}" target="_blank" rel="noopener noreferrer" class="music-card" title="Ouvir ${album.name} no Spotify">
@@ -133,7 +179,7 @@ const LASTFM_API_ENDPOINT = '/api/lastfm';
                             </div>
                         </a>
                     `;
-                });
+                }
                 container.innerHTML = htmlBuffer;
             } catch (error) {
                 container.innerHTML = '<p class="loading-text">Erro ao carregar álbuns.</p>';
@@ -177,7 +223,7 @@ const LASTFM_API_ENDPOINT = '/api/lastfm';
                     return;
                 }
 
-                container.innerHTML = tracks.map((track, index) => {
+                const itemsHtml = await Promise.all(tracks.map(async (track, index) => {
                     const artistName = typeof track.artist === 'string'
                         ? track.artist
                         : (track.artist?.name || track.artist?.['#text'] || 'Artista desconhecido');
@@ -189,7 +235,7 @@ const LASTFM_API_ENDPOINT = '/api/lastfm';
                     const imgUrl = [...images].reverse().find(image => image?.['#text'])?.['#text']
                         || 'https://via.placeholder.com/160/020c1b/00d2ff?text=Music';
                     const isNowPlaying = track['@attr']?.nowplaying === 'true';
-                    const spotifyUrl = getSpotifySearchUrl(`${trackName} ${artistName}`);
+                    const spotifyUrl = await getSpotifyTrackUrl(trackName, artistName);
 
                     return `
                         <a href="${spotifyUrl}" target="_blank" rel="noopener noreferrer"
@@ -210,7 +256,8 @@ const LASTFM_API_ENDPOINT = '/api/lastfm';
                             </div>
                         </a>
                     `;
-                }).join('');
+                }));
+                container.innerHTML = itemsHtml.join('');
             } catch (error) {
                 console.error('Erro ao carregar músicas recentes:', error);
                 container.innerHTML = '<p class="loading-text">Não foi possível sincronizar as músicas recentes agora.</p>';

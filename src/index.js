@@ -6,6 +6,13 @@
 const LASTFM_API_URL = 'https://ws.audioscrobbler.com/2.0/';
 const DEFAULT_USER = 'Banana_Cosmica';
 
+const SPOTIFY_TOKEN_URL = 'https://accounts.spotify.com/api/token';
+const SPOTIFY_SEARCH_URL = 'https://api.spotify.com/v1/search';
+const ALLOWED_SPOTIFY_TYPES = new Set(['artist', 'album', 'track']);
+
+// Cache simples em memória do isolate. Evita pedir um token novo a cada requisição.
+let cachedSpotifyToken = null; // { token, expiresAt }
+
 const ALLOWED_METHODS = new Set([
   'artist.gettopalbums',
   'user.gettopartists',
@@ -120,12 +127,103 @@ async function handleLastFm(request, env) {
   }
 }
 
+async function getSpotifyToken(env) {
+  if (cachedSpotifyToken && cachedSpotifyToken.expiresAt > Date.now()) {
+    return cachedSpotifyToken.token;
+  }
+
+  const credentials = btoa(`${env.SPOTIFY_CLIENT_ID}:${env.SPOTIFY_CLIENT_SECRET}`);
+
+  const response = await fetch(SPOTIFY_TOKEN_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${credentials}`,
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: 'grant_type=client_credentials'
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data?.access_token) {
+    throw new Error('Falha na autenticação com o Spotify.');
+  }
+
+  cachedSpotifyToken = {
+    token: data.access_token,
+    // Renova um pouco antes do vencimento real, por segurança.
+    expiresAt: Date.now() + (data.expires_in - 60) * 1000
+  };
+
+  return cachedSpotifyToken.token;
+}
+
+async function handleSpotify(request, env) {
+  if (request.method !== 'GET') {
+    return jsonResponse({ error: 'Método HTTP não permitido.' }, 405);
+  }
+
+  if (!env.SPOTIFY_CLIENT_ID || !env.SPOTIFY_CLIENT_SECRET) {
+    return jsonResponse(
+      { error: 'Os secrets SPOTIFY_CLIENT_ID/SPOTIFY_CLIENT_SECRET não estão configurados no Cloudflare Worker.' },
+      500
+    );
+  }
+
+  const requestUrl = new URL(request.url);
+  const type = (requestUrl.searchParams.get('type') || '').toLowerCase();
+  const query = (requestUrl.searchParams.get('q') || '').trim();
+
+  if (!ALLOWED_SPOTIFY_TYPES.has(type)) {
+    return jsonResponse({ error: 'Tipo de busca do Spotify não permitido.' }, 400);
+  }
+
+  if (!query || query.length > 250) {
+    return jsonResponse({ error: 'Consulta inválida.' }, 400);
+  }
+
+  try {
+    const token = await getSpotifyToken(env);
+
+    const searchUrl = new URL(SPOTIFY_SEARCH_URL);
+    searchUrl.searchParams.set('q', query);
+    searchUrl.searchParams.set('type', type);
+    searchUrl.searchParams.set('limit', '1');
+
+    const response = await fetch(searchUrl, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      return jsonResponse(
+        { error: 'O Spotify recusou a solicitação.', details: data?.error?.message || null },
+        response.status
+      );
+    }
+
+    const collectionKey = `${type}s`; // artists | albums | tracks
+    const item = data?.[collectionKey]?.items?.[0];
+    const url = item?.external_urls?.spotify || null;
+
+    return jsonResponse({ url }, 200, 'public, max-age=3600, s-maxage=3600');
+  } catch (error) {
+    console.error('Erro ao consultar o Spotify:', error);
+    return jsonResponse({ error: 'Não foi possível consultar o Spotify agora.' }, 502);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
     if (url.pathname === '/api/lastfm') {
       return handleLastFm(request, env);
+    }
+
+    if (url.pathname === '/api/spotify') {
+      return handleSpotify(request, env);
     }
 
     return env.ASSETS.fetch(request);
