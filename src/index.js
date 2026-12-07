@@ -161,14 +161,35 @@ async function handleListenBrainz(request) {
     if (response.status === 204) {
       return jsonResponse({ error: 'O ListenBrainz ainda não disponibilizou estatísticas para este período.', code: 'NO_STATS' }, 200, 'public, max-age=120, s-maxage=120');
     }
-    const data = await response.json().catch(() => ({}));
+    const responseText = await response.text();
     if (!response.ok) {
+      let errorData = null;
+      try { errorData = responseText ? JSON.parse(responseText) : null; } catch { /* resposta não JSON */ }
       return jsonResponse({
         error: response.status === 404 ? 'Usuário não encontrado no ListenBrainz.' : 'O ListenBrainz recusou a solicitação.',
-        details: data?.error || data?.message || null,
+        details: errorData?.error || errorData?.message || responseText.slice(0, 300) || 'A API retornou uma resposta vazia.',
         upstreamStatus: response.status
       }, response.status === 404 ? 404 : 502);
     }
+
+    if (!responseText.trim()) {
+      return jsonResponse({
+        error: 'O ListenBrainz respondeu sem conteúdo. Tente novamente em alguns minutos.',
+        code: 'EMPTY_UPSTREAM_RESPONSE'
+      }, 502);
+    }
+
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      return jsonResponse({
+        error: 'O ListenBrainz retornou uma resposta que não está em formato JSON.',
+        code: 'INVALID_UPSTREAM_JSON',
+        details: responseText.slice(0, 300)
+      }, 502);
+    }
+
     return jsonResponse(data, 200, 'public, max-age=180, s-maxage=180');
   } catch (error) {
     console.error('Erro ao consultar o ListenBrainz:', error);

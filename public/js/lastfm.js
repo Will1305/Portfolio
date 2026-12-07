@@ -33,8 +33,19 @@ async function fetchListenBrainz(type, count = 8, range = 'all_time') {
   url.searchParams.set('type', type);
   url.searchParams.set('count', String(count));
   url.searchParams.set('range', range);
-  const response = await fetch(url);
-  const data = await response.json();
+  const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+  const responseText = await response.text();
+  if (!responseText.trim()) {
+    throw new Error(`O servidor retornou uma resposta vazia (HTTP ${response.status}). Verifique a implantação do Cloudflare Worker.`);
+  }
+
+  let data;
+  try {
+    data = JSON.parse(responseText);
+  } catch {
+    throw new Error(`A resposta do servidor não é um JSON válido (HTTP ${response.status}). Verifique se a rota /api/listenbrainz está publicada no Cloudflare.`);
+  }
+
   if (!response.ok) throw new Error(data?.error || `ListenBrainz HTTP ${response.status}`);
   if (data?.error) throw new Error(data.error);
   return data;
