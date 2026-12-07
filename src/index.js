@@ -4,7 +4,10 @@
  */
 
 const LASTFM_API_URL = 'https://ws.audioscrobbler.com/2.0/';
-const DEFAULT_USER = 'Banana_Cosmica';
+const DEFAULT_USER = 'I_Will_(Not)';
+const LISTENBRAINZ_API_URL = 'https://api.listenbrainz.org/1';
+const LISTENBRAINZ_TYPES = new Set(['artists', 'releases', 'recordings', 'listens']);
+const LISTENBRAINZ_RANGES = new Set(['all_time', 'week', 'month', 'quarter', 'half_yearly', 'year', 'this_week', 'this_month', 'this_year']);
 
 const SPOTIFY_TOKEN_URL = 'https://accounts.spotify.com/api/token';
 const SPOTIFY_SEARCH_URL = 'https://api.spotify.com/v1/search';
@@ -127,6 +130,52 @@ async function handleLastFm(request, env) {
   }
 }
 
+async function handleListenBrainz(request) {
+  if (request.method !== 'GET') {
+    return jsonResponse({ error: 'Método HTTP não permitido.' }, 405);
+  }
+
+  const requestUrl = new URL(request.url);
+  const type = (requestUrl.searchParams.get('type') || '').toLowerCase();
+  if (!LISTENBRAINZ_TYPES.has(type)) {
+    return jsonResponse({ error: 'Tipo de consulta do ListenBrainz não permitido.' }, 400);
+  }
+
+  // O nome é codificado como segmento de URL; os parênteses fazem parte do username.
+  const username = DEFAULT_USER;
+  const range = requestUrl.searchParams.get('range') || 'all_time';
+  const count = boundedInteger(requestUrl.searchParams.get('count'), type === 'listens' ? 10 : 8, 1, 100);
+  const endpoint = type === 'listens'
+    ? `${LISTENBRAINZ_API_URL}/user/${encodeURIComponent(username)}/listens`
+    : `${LISTENBRAINZ_API_URL}/stats/user/${encodeURIComponent(username)}/${type}`;
+  const upstreamUrl = new URL(endpoint);
+  upstreamUrl.searchParams.set('count', String(count));
+  if (type !== 'listens') {
+    upstreamUrl.searchParams.set('range', LISTENBRAINZ_RANGES.has(range) ? range : 'all_time');
+  }
+
+  try {
+    const response = await fetch(upstreamUrl, {
+      headers: { 'User-Agent': 'Portfolio-Wired-Soul/1.0 (ListenBrainz integration)' }
+    });
+    if (response.status === 204) {
+      return jsonResponse({ error: 'O ListenBrainz ainda não disponibilizou estatísticas para este período.', code: 'NO_STATS' }, 200, 'public, max-age=120, s-maxage=120');
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      return jsonResponse({
+        error: response.status === 404 ? 'Usuário não encontrado no ListenBrainz.' : 'O ListenBrainz recusou a solicitação.',
+        details: data?.error || data?.message || null,
+        upstreamStatus: response.status
+      }, response.status === 404 ? 404 : 502);
+    }
+    return jsonResponse(data, 200, 'public, max-age=180, s-maxage=180');
+  } catch (error) {
+    console.error('Erro ao consultar o ListenBrainz:', error);
+    return jsonResponse({ error: 'Não foi possível consultar o ListenBrainz agora.' }, 502);
+  }
+}
+
 async function getSpotifyToken(env) {
   if (cachedSpotifyToken && cachedSpotifyToken.expiresAt > Date.now()) {
     return cachedSpotifyToken.token;
@@ -217,6 +266,10 @@ async function handleSpotify(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    if (url.pathname === '/api/listenbrainz') {
+      return handleListenBrainz(request);
+    }
 
     if (url.pathname === '/api/lastfm') {
       return handleLastFm(request, env);

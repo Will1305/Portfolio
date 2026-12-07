@@ -1,271 +1,128 @@
 /**
- * lastfm.js
- * Integração da página Minha Essência com a API pública da Last.fm.
- *
- * Responsável por carregar artistas, álbuns e músicas recentes,
- * além de criar os links correspondentes para busca no Spotify.
+ * Minha Essência — ListenBrainz
+ * Estatísticas e histórico via Cloudflare Worker; Spotify é usado apenas para links externos.
  */
+const LISTENBRAINZ_ENDPOINT = '/api/listenbrainz';
+const USERNAME = 'I_Will_(Not)';
 
-const LASTFM_API_ENDPOINT = '/api/lastfm';
-        const USERNAME = 'Banana_Cosmica';
+function filterMusicSection(type, btnElement) {
+  document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+  btnElement.classList.add('active');
+  const sections = {
+    artists: document.getElementById('section-artists'),
+    albums: document.getElementById('section-albums'),
+    recent: document.getElementById('section-recent')
+  };
+  Object.entries(sections).forEach(([key, element]) => {
+    if (element) element.style.display = type === 'all' || type === key ? 'block' : 'none';
+  });
+}
 
-        function buildLastFmUrl(method, parameters = {}) {
-            const url = new URL(LASTFM_API_ENDPOINT, window.location.origin);
-            url.searchParams.set('method', method);
+function escapeHtml(value = '') {
+  return String(value).replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+  })[character]);
+}
 
-            Object.entries(parameters).forEach(([key, value]) => {
-                if (value !== undefined && value !== null && value !== '') {
-                    url.searchParams.set(key, String(value));
-                }
-            });
+function spotifySearch(query) {
+  return `https://open.spotify.com/search/${encodeURIComponent(query)}`;
+}
 
-            return url.toString();
-        }
+async function fetchListenBrainz(type, count = 8, range = 'all_time') {
+  const url = new URL(LISTENBRAINZ_ENDPOINT, window.location.origin);
+  url.searchParams.set('type', type);
+  url.searchParams.set('count', String(count));
+  url.searchParams.set('range', range);
+  const response = await fetch(url);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data?.error || `ListenBrainz HTTP ${response.status}`);
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
 
-        function filterMusicSection(type, btnElement) {
-            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-            btnElement.classList.add('active');
+function placeholderImage(label) {
+  return `https://via.placeholder.com/300/020c1b/00d2ff?text=${encodeURIComponent(label || 'Music')}`;
+}
 
-            const secArtists = document.getElementById('section-artists');
-            const secAlbums = document.getElementById('section-albums');
-            const secRecent = document.getElementById('section-recent');
+function coverArt(releaseMbid, label) {
+  return releaseMbid
+    ? `https://coverartarchive.org/release/${encodeURIComponent(releaseMbid)}/front-250`
+    : placeholderImage(label);
+}
 
-            // Esconde todas as seções por padrão
-            secArtists.style.display = 'none';
-            secAlbums.style.display = 'none';
-            secRecent.style.display = 'none';
+async function fetchTopArtists() {
+  const container = document.getElementById('top-artists');
+  try {
+    const data = await fetchListenBrainz('artists', 8);
+    const artists = data?.payload?.artists || [];
+    if (!artists.length) throw new Error('Ainda não há estatísticas de artistas disponíveis. A importação pode estar sendo processada.');
+    container.innerHTML = artists.map(artist => {
+      const name = artist.artist_name || 'Artista desconhecido';
+      return `<a href="${spotifySearch(name)}" target="_blank" rel="noopener noreferrer" class="music-card" title="Buscar ${escapeHtml(name)} no Spotify">
+        <div class="music-card-img music-card-img-placeholder" role="img" aria-label="${escapeHtml(name)}"></div>
+        <div class="music-card-info"><div class="music-card-title">${escapeHtml(name)}</div>
+        <div class="music-card-plays"><i class="fas fa-play"></i> ${Number(artist.listen_count || 0).toLocaleString('pt-BR')} execuções <i class="fab fa-spotify spotify-icon"></i></div></div></a>`;
+    }).join('');
+  } catch (error) {
+    console.error('Erro ao carregar artistas do ListenBrainz:', error);
+    container.innerHTML = `<p class="loading-text">${escapeHtml(error.message || 'Não foi possível sincronizar os artistas.')}</p>`;
+  }
+}
 
-            // Exibe de acordo com a opção selecionada
-            if (type === 'all') {
-                secArtists.style.display = 'block';
-                secAlbums.style.display = 'block';
-                secRecent.style.display = 'block';
-            } else if (type === 'artists') {
-                secArtists.style.display = 'block';
-            } else if (type === 'albums') {
-                secAlbums.style.display = 'block';
-            } else if (type === 'recent') {
-                secRecent.style.display = 'block';
-            }
-        }
+async function fetchTopAlbums() {
+  const container = document.getElementById('top-albums');
+  try {
+    const data = await fetchListenBrainz('releases', 8);
+    const albums = data?.payload?.releases || [];
+    if (!albums.length) throw new Error('Ainda não há estatísticas de álbuns disponíveis. A importação pode estar sendo processada.');
+    container.innerHTML = albums.map(album => {
+      const name = album.release_name || 'Álbum desconhecido';
+      const artist = album.artist_name || 'Artista desconhecido';
+      const image = coverArt(album.release_mbid, name);
+      return `<a href="${spotifySearch(`${name} ${artist}`)}" target="_blank" rel="noopener noreferrer" class="music-card" title="Buscar ${escapeHtml(name)} no Spotify">
+        <img class="music-card-img" src="${image}" alt="Capa de ${escapeHtml(name)}" loading="lazy" onerror="this.onerror=null;this.src='${placeholderImage('Album')}';">
+        <div class="music-card-info"><div class="music-card-title">${escapeHtml(name)}</div><div class="music-card-subtitle">${escapeHtml(artist)}</div>
+        <div class="music-card-plays"><i class="fas fa-play"></i> ${Number(album.listen_count || 0).toLocaleString('pt-BR')} execuções <i class="fab fa-spotify spotify-icon"></i></div></div></a>`;
+    }).join('');
+  } catch (error) {
+    console.error('Erro ao carregar álbuns do ListenBrainz:', error);
+    container.innerHTML = `<p class="loading-text">${escapeHtml(error.message || 'Não foi possível sincronizar os álbuns.')}</p>`;
+  }
+}
 
-        function getSpotifySearchUrl(query) {
-            return `https://open.spotify.com/search/${encodeURIComponent(query)}`;
-        }
+function formatListenDate(timestamp) {
+  if (!timestamp) return 'Horário não informado';
+  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(Number(timestamp) * 1000));
+}
 
-        function buildSpotifyLookupUrl(type, query) {
-            const url = new URL('/api/spotify', window.location.origin);
-            url.searchParams.set('type', type);
-            url.searchParams.set('q', query);
-            return url.toString();
-        }
+async function fetchRecentTracks() {
+  const container = document.getElementById('recent-tracks');
+  try {
+    const data = await fetchListenBrainz('listens', 10);
+    const listens = data?.payload?.listens || [];
+    if (!listens.length) throw new Error('Nenhuma reprodução recente encontrada.');
+    container.innerHTML = listens.map((listen, index) => {
+      const item = listen.track_metadata || {};
+      const additional = item.additional_info || {};
+      const artist = item.artist_name || 'Artista desconhecido';
+      const track = item.track_name || 'Faixa sem título';
+      const album = item.release_name || '';
+      const releaseMbid = additional.release_mbid || '';
+      const image = coverArt(releaseMbid, 'Music');
+      return `<a href="${spotifySearch(`${track} ${artist}`)}" target="_blank" rel="noopener noreferrer" class="music-list-item" title="Buscar ${escapeHtml(track)} no Spotify">
+        <div class="recent-index">${String(index + 1).padStart(2, '0')}</div>
+        <img class="music-list-img" src="${image}" alt="Capa de ${escapeHtml(track)}" loading="lazy" onerror="this.onerror=null;this.src='${placeholderImage('Music')}';">
+        <div class="music-list-details"><div class="music-list-title">${escapeHtml(track)}</div><div class="music-list-artist">${escapeHtml(artist)}</div>${album ? `<div class="music-list-album">${escapeHtml(album)}</div>` : ''}</div>
+        <div class="music-list-meta"><time><i class="far fa-clock"></i> ${formatListenDate(listen.listened_at)}</time><i class="fab fa-spotify spotify-icon" aria-hidden="true"></i></div></a>`;
+    }).join('');
+  } catch (error) {
+    console.error('Erro ao carregar reproduções recentes do ListenBrainz:', error);
+    container.innerHTML = `<p class="loading-text">${escapeHtml(error.message || 'Não foi possível sincronizar as músicas recentes.')}</p>`;
+  }
+}
 
-        // Busca o link direto (página real) de um artista no Spotify.
-        // Se não encontrar, cai de volta para uma busca simples.
-        async function getSpotifyArtistUrl(artistName) {
-            try {
-                const res = await fetch(buildSpotifyLookupUrl('artist', artistName));
-                const data = await res.json();
-                return data.url || getSpotifySearchUrl(artistName);
-            } catch (e) {
-                console.error('Erro ao buscar link do artista no Spotify:', artistName, e);
-                return getSpotifySearchUrl(artistName);
-            }
-        }
-
-        // Busca o link direto (página real) de um álbum no Spotify.
-        async function getSpotifyAlbumUrl(albumName, artistName) {
-            try {
-                const query = `album:${albumName} artist:${artistName}`;
-                const res = await fetch(buildSpotifyLookupUrl('album', query));
-                const data = await res.json();
-                return data.url || getSpotifySearchUrl(`${albumName} ${artistName}`);
-            } catch (e) {
-                console.error('Erro ao buscar link do álbum no Spotify:', albumName, e);
-                return getSpotifySearchUrl(`${albumName} ${artistName}`);
-            }
-        }
-
-        // Busca o link direto (página real) de uma música no Spotify.
-        async function getSpotifyTrackUrl(trackName, artistName) {
-            try {
-                const query = `track:${trackName} artist:${artistName}`;
-                const res = await fetch(buildSpotifyLookupUrl('track', query));
-                const data = await res.json();
-                return data.url || getSpotifySearchUrl(`${trackName} ${artistName}`);
-            } catch (e) {
-                console.error('Erro ao buscar link da música no Spotify:', trackName, e);
-                return getSpotifySearchUrl(`${trackName} ${artistName}`);
-            }
-        }
-
-        async function getArtistAlbumImage(artistName) {
-            try {
-                const url = buildLastFmUrl('artist.gettopalbums', { artist: artistName, limit: 1 });
-                const res = await fetch(url);
-                const data = await res.json();
-                if (data.topalbums && data.topalbums.album && data.topalbums.album.length > 0) {
-                    const album = data.topalbums.album[0];
-                    if (album.image && album.image[3]['#text']) {
-                        return album.image[3]['#text'];
-                    }
-                }
-            } catch (e) {
-                console.error('Erro ao buscar imagem para:', artistName, e);
-            }
-            return 'https://via.placeholder.com/300/020c1b/00d2ff?text=' + encodeURIComponent(artistName);
-        }
-
-        async function fetchTopArtists() {
-            const url = buildLastFmUrl('user.gettopartists', { user: USERNAME, period: 'overall', limit: 8 });
-            const container = document.getElementById('top-artists');
-
-            try {
-                const response = await fetch(url);
-                const data = await response.json();
-                const artists = data.topartists.artist;
-                let htmlBuffer = '';
-                
-                for (const artist of artists) {
-                    const imgUrl = await getArtistAlbumImage(artist.name);
-                    const spotifyUrl = await getSpotifyArtistUrl(artist.name);
-
-                    htmlBuffer += `
-                        <a href="${spotifyUrl}" target="_blank" rel="noopener noreferrer" class="music-card" title="Ouvir ${artist.name} no Spotify">
-                            <img class="music-card-img" src="${imgUrl}" alt="${artist.name}" loading="lazy">
-                            <div class="music-card-info">
-                                <div class="music-card-title">${artist.name}</div>
-                                <div class="music-card-plays">
-                                    <i class="fas fa-play"></i> ${parseInt(artist.playcount).toLocaleString('pt-BR')} execuções
-                                    <i class="fab fa-spotify spotify-icon"></i>
-                                </div>
-                            </div>
-                        </a>
-                    `;
-                }
-                container.innerHTML = htmlBuffer;
-            } catch (error) {
-                container.innerHTML = '<p class="loading-text">Erro ao carregar artistas.</p>';
-            }
-        }
-
-        async function fetchTopAlbums() {
-            const url = buildLastFmUrl('user.gettopalbums', { user: USERNAME, period: 'overall', limit: 8 });
-            const container = document.getElementById('top-albums');
-
-            try {
-                const response = await fetch(url);
-                const data = await response.json();
-                const albums = data.topalbums.album;
-                let htmlBuffer = '';
-
-                for (const album of albums) {
-                    const imgUrl = (album.image && album.image[3]['#text'] !== '') 
-                        ? album.image[3]['#text'] 
-                        : 'https://via.placeholder.com/300/020c1b/00d2ff?text=' + encodeURIComponent(album.name);
-
-                    const spotifyUrl = await getSpotifyAlbumUrl(album.name, album.artist.name);
-
-                    htmlBuffer += `
-                        <a href="${spotifyUrl}" target="_blank" rel="noopener noreferrer" class="music-card" title="Ouvir ${album.name} no Spotify">
-                            <img class="music-card-img" src="${imgUrl}" alt="${album.name}" loading="lazy">
-                            <div class="music-card-info">
-                                <div class="music-card-title">${album.name}</div>
-                                <div class="music-card-subtitle">${album.artist.name}</div>
-                                <div class="music-card-plays">
-                                    <i class="fas fa-play"></i> ${parseInt(album.playcount).toLocaleString('pt-BR')} execuções
-                                    <i class="fab fa-spotify spotify-icon"></i>
-                                </div>
-                            </div>
-                        </a>
-                    `;
-                }
-                container.innerHTML = htmlBuffer;
-            } catch (error) {
-                container.innerHTML = '<p class="loading-text">Erro ao carregar álbuns.</p>';
-            }
-        }
-
-        function escapeHtml(value = '') {
-            return String(value).replace(/[&<>"']/g, character => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
-            })[character]);
-        }
-
-        function formatScrobbleTime(track) {
-            const isNowPlaying = track['@attr'] && track['@attr'].nowplaying === 'true';
-            if (isNowPlaying) return 'Transmitindo agora';
-
-            const uts = track.date && track.date.uts ? Number(track.date.uts) * 1000 : null;
-            if (!uts) return 'Horário não informado';
-
-            return new Intl.DateTimeFormat('pt-BR', {
-                day: '2-digit',
-                month: '2-digit',
-                hour: '2-digit',
-                minute: '2-digit'
-            }).format(new Date(uts));
-        }
-
-        async function fetchRecentTracks() {
-            const url = buildLastFmUrl('user.getrecenttracks', { user: USERNAME, limit: 10, extended: 1 });
-            const container = document.getElementById('recent-tracks');
-
-            try {
-                const response = await fetch(url);
-                if (!response.ok) throw new Error(`Last.fm HTTP ${response.status}`);
-
-                const data = await response.json();
-                const tracks = data?.recenttracks?.track || [];
-
-                if (!Array.isArray(tracks) || tracks.length === 0) {
-                    container.innerHTML = '<p class="loading-text">Nenhuma reprodução recente encontrada.</p>';
-                    return;
-                }
-
-                const itemsHtml = await Promise.all(tracks.map(async (track, index) => {
-                    const artistName = typeof track.artist === 'string'
-                        ? track.artist
-                        : (track.artist?.name || track.artist?.['#text'] || 'Artista desconhecido');
-                    const trackName = track.name || 'Faixa sem título';
-                    const albumName = typeof track.album === 'string'
-                        ? track.album
-                        : (track.album?.['#text'] || '');
-                    const images = Array.isArray(track.image) ? track.image : [];
-                    const imgUrl = [...images].reverse().find(image => image?.['#text'])?.['#text']
-                        || 'https://via.placeholder.com/160/020c1b/00d2ff?text=Music';
-                    const isNowPlaying = track['@attr']?.nowplaying === 'true';
-                    const spotifyUrl = await getSpotifyTrackUrl(trackName, artistName);
-
-                    return `
-                        <a href="${spotifyUrl}" target="_blank" rel="noopener noreferrer"
-                           class="music-list-item ${isNowPlaying ? 'is-now-playing' : ''}"
-                           title="Ouvir ${escapeHtml(trackName)} no Spotify">
-                            <div class="recent-index">${String(index + 1).padStart(2, '0')}</div>
-                            <img class="music-list-img" src="${imgUrl}" alt="Capa de ${escapeHtml(trackName)}" loading="lazy">
-                            <div class="music-list-details">
-                                <div class="music-list-title">${escapeHtml(trackName)}</div>
-                                <div class="music-list-artist">${escapeHtml(artistName)}</div>
-                                ${albumName ? `<div class="music-list-album">${escapeHtml(albumName)}</div>` : ''}
-                            </div>
-                            <div class="music-list-meta">
-                                ${isNowPlaying
-                                    ? '<span class="now-playing-pill"><i class="fas fa-wave-square"></i> Tocando agora</span>'
-                                    : `<time><i class="far fa-clock"></i> ${formatScrobbleTime(track)}</time>`}
-                                <i class="fab fa-spotify spotify-icon" aria-hidden="true"></i>
-                            </div>
-                        </a>
-                    `;
-                }));
-                container.innerHTML = itemsHtml.join('');
-            } catch (error) {
-                console.error('Erro ao carregar músicas recentes:', error);
-                container.innerHTML = '<p class="loading-text">Não foi possível sincronizar as músicas recentes agora.</p>';
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            fetchTopArtists();
-            fetchTopAlbums();
-            fetchRecentTracks();
-        });
+document.addEventListener('DOMContentLoaded', () => {
+  fetchTopArtists();
+  fetchTopAlbums();
+  fetchRecentTracks();
+});
