@@ -1,0 +1,136 @@
+
+/* Minha Essência — estado temporário de manutenção */
+.music-shell {
+  min-height: min(68vh, 760px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: clamp(42px, 7vh, 76px);
+  padding-bottom: clamp(54px, 8vh, 90px);
+}
+.music-header {
+  text-align: center;
+  max-width: 820px;
+  margin: 0 auto 28px;
+}
+.music-maintenance-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 9px 14px;
+  border: 1px solid rgba(0, 243, 255, .2);
+  border-radius: 999px;
+  background: rgba(0, 243, 255, .055);
+  color: #8bdde8;
+  font: 600 .68rem/1.2 monospace;
+  letter-spacing: .13em;
+}
+.maintenance-indicator,
+.maintenance-status-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #f0b95c;
+  box-shadow: 0 0 12px rgba(240, 185, 92, .65);
+}
+.music-maintenance-panel {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: clamp(30px, 5vw, 54px) clamp(22px, 6vw, 64px);
+  overflow: hidden;
+  text-align: center;
+  border: 1px solid rgba(0, 211, 255, .2);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(0, 190, 255, .12), transparent 58%),
+    linear-gradient(145deg, rgba(18, 31, 66, .96), rgba(3, 16, 35, .97));
+  box-shadow: 0 22px 70px rgba(0, 0, 0, .24), inset 0 1px rgba(255,255,255,.035);
+}
+.music-maintenance-panel::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: .22;
+  background-image: linear-gradient(rgba(100, 180, 220, .08) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(100, 180, 220, .08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+.maintenance-symbol {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 24px;
+  border: 1px solid rgba(0, 243, 255, .32);
+  border-radius: 22px;
+  color: #65e8f4;
+  background: rgba(0, 205, 255, .08);
+  box-shadow: 0 0 32px rgba(0, 205, 255, .09);
+  font-size: 2rem;
+}
+.maintenance-symbol > span {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border: 3px solid #08172d;
+  border-radius: 50%;
+  color: #f0bd69;
+  background: #182a47;
+  font-size: .78rem;
+}
+.maintenance-overline {
+  margin: 0 0 12px;
+  color: #65dce9;
+  font: 700 .68rem/1.3 monospace;
+  letter-spacing: .22em;
+}
+.music-maintenance-panel h2 {
+  max-width: 560px;
+  margin: 0 auto 16px;
+  color: #f2f7ff;
+  font-size: clamp(1.45rem, 3.3vw, 2.1rem);
+  line-height: 1.22;
+}
+.maintenance-message {
+  max-width: 570px;
+  margin: 0 auto;
+  color: #b8c8dc;
+  font-size: clamp(.92rem, 1.6vw, 1.02rem);
+  line-height: 1.8;
+}
+.maintenance-message strong { color: #e7f7ff; }
+.maintenance-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  padding: 10px 15px;
+  border: 1px solid rgba(240, 185, 92, .2);
+  border-radius: 999px;
+  color: #e5c58f;
+  background: rgba(240, 185, 92, .055);
+  font-size: .78rem;
+  letter-spacing: .025em;
+}
+.maintenance-thanks {
+  margin: 20px 0 0;
+  color: #718aa8;
+  font-size: .82rem;
+}
+@media (max-width: 600px) {
+  .music-shell { min-height: auto; padding-top: 48px; padding-bottom: 56px; }
+  .music-header { margin-bottom: 22px; }
+  .music-maintenance-panel { border-radius: 16px; }
+  .music-maintenance-kicker { font-size: .59rem; letter-spacing: .08em; }
+}
