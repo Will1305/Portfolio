@@ -276,8 +276,12 @@ async function handleSpotify(request, env) {
     const collectionKey = `${type}s`; // artists | albums | tracks
     const item = data?.[collectionKey]?.items?.[0];
     const url = item?.external_urls?.spotify || null;
+    // Para faixas, a imagem do álbum é usada como fallback visual quando
+    // o ListenBrainz não fornece release_mbid/capa no registro de reprodução.
+    const image = type === 'track' ? (item?.album?.images?.[0]?.url || null)
+      : type === 'album' ? (item?.images?.[0]?.url || null) : null;
 
-    return jsonResponse({ url }, 200, 'public, max-age=3600, s-maxage=3600');
+    return jsonResponse({ url, image }, 200, 'public, max-age=3600, s-maxage=3600');
   } catch (error) {
     console.error('Erro ao consultar o Spotify:', error);
     return jsonResponse({ error: 'Não foi possível consultar o Spotify agora.' }, 502);
