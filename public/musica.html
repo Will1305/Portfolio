@@ -6,7 +6,7 @@
   <title>
    Minha Essência | William Alves
   </title>
-  <meta content="Minha Essência: artistas favoritos, músicas em destaque e histórico recente de William Alves, sincronizados com o Spotify." name="description"/>
+  <meta content="Minha Essência: referências musicais e identidade sonora de William Alves. Página temporariamente em manutenção." name="description"/>
   <meta content="#020c1b" name="theme-color"/>
   <link href="assets/icons/favicon.png" rel="icon"/>
   <link href="https://cdnjs.cloudflare.com" rel="preconnect"/>
@@ -17,7 +17,7 @@
   <link href="css/03-pages-responsive.css" rel="stylesheet"/>
   <link href="css/04-refinements.css" rel="stylesheet"/>
   <link href="css/05-polish-mobile.css?v=15.0" rel="stylesheet"/>
-   <link href="css/06-spotify.css?v=1.0" rel="stylesheet"/>
+  <link href="css/06-music-maintenance.css?v=1.0" rel="stylesheet"/>
  </head>
  <body data-page="musica">
   <a class="skip-link" href="#conteudo">
@@ -72,49 +72,29 @@
      <p class="music-intro-quote">
       A música é a essência do nosso ser, em partes o que ouvimos dita quem nós somos, aqui eu compartilho minha essência com vocês:
      </p>
-     <button aria-label="Fragmento de frequência" class="music-tech-badge signal-trigger glitch-clue" data-signal="frequency" type="button">
-      <i class="fas fa-code">
-      </i>
-      Dados sincronizados via API do Spotify
-     </button>
-     <p class="lastfm-credit">Informações pessoais fornecidas pela API oficial do Spotify, mediante autorização de leitura.</p>
-     <div class="spotify-period-control">
-      <label for="spotify-range"><i class="fas fa-clock"></i> Período do ranking</label>
-      <select id="spotify-range">
-       <option value="short_term">Últimas 4 semanas</option>
-       <option selected value="medium_term">Últimos 6 meses</option>
-       <option value="long_term">Aproximadamente 1 ano</option>
-      </select>
+     <div class="music-maintenance-kicker">
+      <span class="maintenance-indicator" aria-hidden="true"></span>
+      SEÇÃO TEMPORARIAMENTE INDISPONÍVEL
      </div>
-     <div id="spotify-status" aria-live="polite">
-      <p class="loading-text spotify-loading"><i class="fas fa-spinner fa-spin"></i> Verificando conexão com o Spotify...</p>
-     </div>
-     <div class="music-filter-container">
-      <button class="filter-btn active" onclick="filterMusicSection('all', this)"><i class="fas fa-border-all"></i> Visão geral</button>
-      <button class="filter-btn" onclick="filterMusicSection('artists', this)"><i class="fas fa-users"></i> Artistas</button>
-      <button class="filter-btn" onclick="filterMusicSection('albums', this)"><i class="fas fa-compact-disc"></i> Álbuns</button>
-      <button class="filter-btn" onclick="filterMusicSection('tracks', this)"><i class="fas fa-headphones"></i> Músicas</button>
-      <button class="filter-btn" onclick="filterMusicSection('recent', this)"><i class="fas fa-history"></i> Recentes</button>
-     </div>
+     <section aria-labelledby="maintenance-title" class="music-maintenance-panel">
+      <div class="maintenance-symbol" aria-hidden="true">
+       <i class="fas fa-compact-disc"></i>
+       <span><i class="fas fa-wrench"></i></span>
+      </div>
+      <p class="maintenance-overline">SINAL EM PAUSA</p>
+      <h2 id="maintenance-title">Estamos ajustando esta frequência.</h2>
+      <p class="maintenance-message">
+       A página <strong>Minha Essência</strong> está passando por manutenção.
+       Estou trabalhando para restaurar a sincronização das informações musicais
+       e apresentar tudo novamente com a qualidade que esta seção merece.
+      </p>
+      <div class="maintenance-status">
+       <span class="maintenance-status-dot"></span>
+       <span>Manutenção em andamento</span>
+      </div>
+      <p class="maintenance-thanks">Obrigado pela compreensão. Volte em breve.</p>
+     </section>
     </div>
-    <div id="section-artists" hidden>
-     <h2 class="music-section-title"><i class="fas fa-users"></i> Artistas mais ouvidos</h2>
-     <div class="music-grid" id="top-artists"><p class="loading-text">Carregando artistas...</p></div>
-    </div>
-    <div id="section-albums" hidden>
-     <h2 class="music-section-title"><i class="fas fa-compact-disc"></i> Álbuns em destaque</h2>
-     <p class="music-data-note">Agrupamento calculado a partir das faixas do seu ranking do Spotify; a API não fornece um ranking pessoal de álbuns.</p>
-     <div class="music-grid" id="top-albums"><p class="loading-text">Carregando álbuns...</p></div>
-    </div>
-    <div id="section-tracks" hidden>
-     <h2 class="music-section-title"><i class="fas fa-headphones"></i> Músicas mais ouvidas</h2>
-     <div class="music-list" id="top-tracks"><p class="loading-text">Carregando músicas...</p></div>
-    </div>
-    <div id="section-recent" hidden>
-     <h2 class="music-section-title"><i class="fas fa-history"></i> Músicas ouvidas recentemente (Top 10)</h2>
-     <div class="music-list" id="recent-tracks"><p class="loading-text">Carregando histórico recente...</p></div>
-    </div>
-    <div class="music-attribution">Dados pessoais e capas fornecidos pelo <a href="https://www.spotify.com/" target="_blank" rel="noopener noreferrer"><i class="fab fa-spotify"></i> Spotify</a></div>
    </div>
   </main>
   <footer class="site-footer" id="contato">
@@ -211,8 +191,7 @@
   </div>
   <script src="js/app.js?v=15.0">
   </script>
-  <script src="js/spotify.js?v=1.0"></script>
-  <script src="js/ui-polish.js">
+<script src="js/ui-polish.js">
   </script>
  </body>
 </html>

@@ -5,9 +5,6 @@
   "compatibility_date": "2026-07-28",
   "workers_dev": true,
   "preview_urls": true,
-  "kv_namespaces": [
-    { "binding": "KV_BINDING", "id": "e4ed7311eed64b5abc09c156fd5628fc" }
-  ],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
