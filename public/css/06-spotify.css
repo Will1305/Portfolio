@@ -1,0 +1,25 @@
+
+/* Spotify personal data integration */
+.spotify-period-control{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:24px auto 16px;color:#cbd5e1;font-size:.9rem}
+.spotify-period-control label{display:flex;align-items:center;gap:8px}
+.spotify-period-control select{background:rgba(9,24,48,.92);border:1px solid rgba(0,210,255,.28);border-radius:9px;color:#eaf6ff;padding:10px 14px;font:inherit;outline:none}
+#spotify-status{width:100%;margin:18px auto 24px}
+.spotify-loading{text-align:center}
+.spotify-connect-panel{max-width:680px;margin:24px auto;padding:34px 28px;text-align:center;border:1px solid rgba(0,210,255,.22);border-radius:18px;background:linear-gradient(145deg,rgba(19,37,75,.92),rgba(3,17,36,.96));box-shadow:0 18px 55px rgba(0,0,0,.22)}
+.spotify-connect-panel.is-error{border-color:rgba(255,174,84,.4)}
+.spotify-connect-icon{font-size:2.8rem;color:#1ed760;margin-bottom:10px}
+.spotify-connect-overline{font-size:.7rem;letter-spacing:.18em;color:#1ed760;font-weight:800;margin:0 0 8px}
+.spotify-connect-panel h2{color:#f4f8ff;font-size:1.45rem;margin:0 0 12px}
+.spotify-connect-panel p:not(.spotify-connect-overline){color:#bac9dc;line-height:1.7;margin:0 auto 22px;max-width:520px}
+.spotify-connect-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#1ed760;color:#06230f!important;text-decoration:none!important;font-weight:800;padding:13px 22px;border-radius:999px;transition:transform .2s,filter .2s}
+.spotify-connect-button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.spotify-connect-panel small{display:block;color:#8296b1;font-size:.76rem;margin-top:17px}
+.spotify-sync-note{text-align:center;color:#8fb4c9;font-size:.82rem;padding:10px}
+.spotify-sync-note i,.spotify-icon{color:#1ed760}
+.spotify-sync-note span{padding:0 6px;color:#1ed760}
+.music-data-note{text-align:center;color:#8fa4bd;font-size:.82rem;max-width:760px;margin:-8px auto 18px;line-height:1.5}
+.music-rank{position:absolute;top:10px;left:12px;z-index:2;color:#8fa4bd;font-size:.68rem;font-weight:800;letter-spacing:.08em}
+.music-card{position:relative}
+.music-image-empty{display:flex;align-items:center;justify-content:center;background:rgba(0,210,255,.08);color:#62b7d4}
+[hidden]{display:none!important}
+@media(max-width:600px){.spotify-connect-panel{padding:26px 18px}.spotify-period-control{gap:8px}.spotify-period-control select{max-width:100%}.music-rank{top:8px;left:8px}}

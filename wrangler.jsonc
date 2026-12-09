@@ -5,6 +5,9 @@
   "compatibility_date": "2026-07-28",
   "workers_dev": true,
   "preview_urls": true,
+  "kv_namespaces": [
+    { "binding": "SPOTIFY_TOKENS", "id": "spotify-tokens" }
+  ],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
