@@ -6,7 +6,7 @@
   "workers_dev": true,
   "preview_urls": true,
   "kv_namespaces": [
-    { "binding": "SPOTIFY_TOKENS", "id": "spotify-tokens" }
+    { "binding": "SPOTIFY_TOKENS", "id": "e4ed7311eed64b5abc09c156fd5628fc" }
   ],
   "assets": {
     "directory": "./public",
