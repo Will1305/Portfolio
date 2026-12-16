@@ -18,6 +18,7 @@ const DEFAULT_LISTENBRAINZ_USER = 'I_Will_(Not)';
 const USER_AGENT = 'Portfolio-Wired-Soul/2.1 ( https://portfolio.will-alves.workers.dev )';
 
 const TOP_COUNT = 8;             // itens nos rankings de artistas e álbuns
+const STATS_FETCH_COUNT = 40;    // busca mais itens para poder juntar duplicados antes de cortar no TOP_COUNT
 const RECENT_COUNT = 10;         // músicas recentes
 const FALLBACK_LISTENS = 200;    // amostra usada se o ListenBrainz ainda não calculou as estatísticas
 const MIN_MONTH_ITEMS = 3;       // abaixo disso (início do mês) completa com o mês anterior
@@ -175,13 +176,36 @@ function mapListen(listen) {
   };
 }
 
+// O ListenBrainz agrupa por MBID: o mesmo artista/álbum aparece em linhas separadas quando parte das
+// reproduções está mapeada (ou mapeada para outra edição) e parte não. Junta tudo pelo nome.
+function mergeStatItems(kind, items) {
+  const merged = new Map();
+  for (const item of items) {
+    const key = kind === 'artists'
+      ? norm(item.artist_name)
+      : `${norm(item.release_name)}|${norm(item.artist_name)}`;
+    if (!key.replace('|', '')) continue;
+    const existing = merged.get(key);
+    if (!existing) {
+      merged.set(key, { ...item, listen_count: item.listen_count || 0 });
+      continue;
+    }
+    existing.listen_count += item.listen_count || 0;
+    // aproveita a capa de qualquer uma das linhas que tenha
+    existing.caa_id ??= item.caa_id;
+    existing.caa_release_mbid ??= item.caa_release_mbid;
+    existing.release_mbid ??= item.release_mbid;
+  }
+  return [...merged.values()].sort((a, b) => b.listen_count - a.listen_count).slice(0, TOP_COUNT);
+}
+
 // Estatísticas do mês. "this_month" = mês corrente; se ainda houver poucos dados
 // (primeiros dias do mês ou estatística não calculada), usa "month" = mês anterior.
 async function loadMonthlyStats(user, kind) {
   const attempt = async range => {
     try {
-      const data = await listenBrainzGet(`/stats/user/${encodeURIComponent(user)}/${kind}`, { range, count: TOP_COUNT });
-      return { range, items: data?.payload?.[kind] || [], error: null };
+      const data = await listenBrainzGet(`/stats/user/${encodeURIComponent(user)}/${kind}`, { range, count: STATS_FETCH_COUNT });
+      return { range, items: mergeStatItems(kind, data?.payload?.[kind] || []), error: null };
     } catch (error) {
       return { range, items: [], error };
     }
