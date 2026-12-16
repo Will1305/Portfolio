@@ -109,7 +109,7 @@ function renderArtists(section) {
     const name = artist.name || 'Artista desconhecido';
     return `<a href="${spotifySearch(name)}" target="_blank" rel="noopener noreferrer" class="music-card" title="Buscar ${escapeHtml(name)} no Spotify">
       <div class="music-rank">${String(index + 1).padStart(2, '0')}</div>
-      ${imageMarkup({ lookup: coverEndpoint({ type: 'artist', artist: name }), alt: `Foto de ${name}`, className: 'music-card-img', icon: 'user' })}
+      ${imageMarkup({ lookup: coverEndpoint({ type: 'artist', artist: name }), alt: `Foto de ${name}`, className: 'music-card-img is-artist', icon: 'user' })}
       <div class="music-card-info"><div class="music-card-title">${escapeHtml(name)}</div>
       <div class="music-card-plays"><i class="fas fa-play"></i> ${formatNumber(artist.listens)} execuções <i class="fab fa-spotify spotify-icon"></i></div></div></a>`;
   }).join('');

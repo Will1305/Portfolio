@@ -20,7 +20,35 @@
 }
 .music-section-note[hidden] { display: none; }
 
-.music-card { position: relative; }
+/* Cartões com tamanho único (mobile e desktop).
+   Antes, no celular, o cartão encolhia até a largura da imagem (capas de 250 px ficavam
+   estreitas, as de 500 px enchiam a coluna e o placeholder ficava minúsculo). */
+.music-grid { align-items: stretch; }
+body[data-page="musica"] .music-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin-inline: 0;
+}
+.music-card-img {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+.music-card-img.is-artist { object-position: center 20%; } /* mantém rostos no enquadramento */
+body[data-page="musica"] .music-card-info { flex: 1; min-width: 0; }
+body[data-page="musica"] .music-card-title,
+body[data-page="musica"] .music-card-subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .music-rank {
   position: absolute;
   top: 10px;
@@ -42,7 +70,7 @@
   background: rgba(0, 210, 255, .08);
   color: #62b7d4;
 }
-.music-card-img.music-image-empty { font-size: 2.4rem; }
+.music-card-img.music-image-empty { display: flex; font-size: 2.4rem; }
 .music-list-img.music-image-empty { font-size: 1.5rem; }
 
 .spotify-icon { color: #1ed760; }
@@ -57,6 +85,12 @@
 .loading-text.is-error { color: #ffb36b; }
 
 .music-list { max-width: 1040px; margin-inline: auto; }
+
+@media (max-width: 520px) {
+  /* uma coluna: todos os cartões com a mesma largura, centralizados */
+  body[data-page="musica"] .music-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  body[data-page="musica"] .music-card { width: 100%; max-width: 360px; margin-inline: auto; }
+}
 
 @media (max-width: 600px) {
   .music-section { margin-top: 36px; }

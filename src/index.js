@@ -4,7 +4,7 @@
  * Rotas da API:
  *  - /api/music   → artistas e álbuns mais ouvidos do mês (ListenBrainz)
  *  - /api/recent  → músicas recentes + "tocando agora" (a página consulta a cada ~60 s)
- *  - /api/cover   → resolve capa de álbum/música e foto de artista (CAA → Deezer → iTunes → Wikipédia → Spotify)
+ *  - /api/cover   → resolve capa de álbum/música e foto de artista (CAA → Deezer → iTunes EUA/Japão → MusicBrainz → Wikipédia → Spotify)
  *  - /api/spotify → busca no Spotify (opcional; só funciona se os secrets existirem)
  *
  * Variáveis opcionais do Worker:
@@ -14,7 +14,8 @@
 
 const LISTENBRAINZ_API_URL = 'https://api.listenbrainz.org/1';
 const DEFAULT_LISTENBRAINZ_USER = 'I_Will_(Not)';
-const USER_AGENT = 'Portfolio-Wired-Soul/2.0 (ListenBrainz integration)';
+// O MusicBrainz exige um User-Agent identificável, com contato.
+const USER_AGENT = 'Portfolio-Wired-Soul/2.1 ( https://portfolio.will-alves.workers.dev )';
 
 const TOP_COUNT = 8;             // itens nos rankings de artistas e álbuns
 const RECENT_COUNT = 10;         // músicas recentes
@@ -81,6 +82,11 @@ function namesMatch(candidate, wanted) {
   if (!a || !b) return false;
   return a === b || ` ${a} `.includes(` ${b} `) || ` ${b} `.includes(` ${a} `);
 }
+
+// Japonês (hiragana, katakana, kanji) e coreano/chinês compartilham estas faixas.
+const hasCjk = value => /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff66-\uff9f]/.test(String(value || ''));
+// "Misato Watanabe" x "渡辺美里": são o mesmo nome em escritas diferentes e não dá para comparar letra a letra.
+const differentScripts = (a, b) => hasCjk(a) !== hasCjk(b);
 
 function cleanParam(value) {
   return String(value || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
@@ -412,39 +418,136 @@ async function coverFromDeezer({ type, artist, album, track }) {
   return null;
 }
 
-async function coverFromItunes({ type, artist, album, track }) {
-  if (type === 'artist') return null; // a iTunes Search API não tem fotos de artistas
+async function itunesSearch({ artist, album, track }, store) {
   const byAlbum = Boolean(album);
   const params = new URLSearchParams({
     term: `${artist} ${byAlbum ? album : track}`,
     entity: byAlbum ? 'album' : 'song',
     media: 'music',
-    limit: '8'
+    limit: '10'
   });
+  if (store === 'jp') {
+    params.set('country', 'jp');
+    params.set('lang', 'ja_jp');
+  }
   const data = await getJson(`https://itunes.apple.com/search?${params}`);
-  const hit = (data?.results || []).find(item =>
-    namesMatch(item.artistName, artist) &&
-    namesMatch(byAlbum ? item.collectionName : item.trackName, byAlbum ? album : track)
-  );
+  const wantedTitle = byAlbum ? album : track;
+
+  const hit = (data?.results || []).find(item => {
+    const title = byAlbum ? item.collectionName : item.trackName;
+    // Na loja japonesa o artista costuma vir em kanji/kana; se a escrita difere, confia no título.
+    const artistOk = namesMatch(item.artistName, artist) || (store === 'jp' && differentScripts(item.artistName, artist));
+    return artistOk && namesMatch(title, wantedTitle);
+  });
   return hit?.artworkUrl100 ? hit.artworkUrl100.replace(/\/\d+x\d+bb\./, '/400x400bb.') : null;
 }
 
-// Última chance para fotos de artistas. Só aceita páginas que descrevem músico/banda,
-// para não pegar homônimos (ex.: "Sade" a cidade) nem páginas de desambiguação.
-async function coverFromWikipedia({ type, artist }) {
-  if (type !== 'artist') return null;
-  const title = encodeURIComponent(artist.replace(/ /g, '_'));
+async function coverFromItunes(details) {
+  if (details.type === 'artist') return null; // a iTunes Search API não tem fotos de artistas
+  // Catálogo padrão (EUA) primeiro; depois a loja japonesa, que tem muito J-pop/rock/city pop fora dos EUA.
+  return (await itunesSearch(details, null)) || (await itunesSearch(details, 'jp'));
+}
+
+// ---- MusicBrainz: conhece o nome do artista em várias escritas (aliases) e os lançamentos,
+// e o Cover Art Archive guarda capas de muitos lançamentos japoneses.
+async function musicBrainzGet(path, params) {
+  return getJson(`https://musicbrainz.org/ws/2/${path}?${new URLSearchParams({ ...params, fmt: 'json' })}`);
+}
+
+async function musicBrainzArtist(artist) {
+  const key = `mbartist:${norm(artist)}`;
+  const cached = memoGet(key);
+  if (cached !== undefined) return cached.info;
+
+  const quoted = stripQuotes(artist);
+  const data = await musicBrainzGet('artist', { query: `artist:"${quoted}" OR alias:"${quoted}"`, limit: '5' });
+  const wanted = norm(artist);
+  let info = null;
+  for (const candidate of data?.artists || []) {
+    const names = [candidate.name, candidate['sort-name'], ...(candidate.aliases || []).map(alias => alias.name)].filter(Boolean);
+    if (names.some(name => norm(name) === wanted)) {
+      info = { mbid: candidate.id, names: [...new Set(names)] };
+      break;
+    }
+  }
+  memoSet(key, { info }, 24 * 60 * 60 * 1000);
+  return info;
+}
+
+async function archiveHasCover(url) {
+  const response = await fetch(url, { method: 'HEAD', redirect: 'follow', headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(8000) });
+  return response.ok;
+}
+
+async function coverFromMusicBrainz({ type, artist, album }) {
+  if (type === 'artist' || !album) return null;
+  const info = await musicBrainzArtist(artist);
+  if (!info) return null;
+
+  await new Promise(resolve => setTimeout(resolve, 1100)); // MusicBrainz: no máximo ~1 consulta por segundo
+  const data = await musicBrainzGet('release-group', { artist: info.mbid, limit: '100' });
+  const wanted = norm(album);
+  const groups = (data?.['release-groups'] || [])
+    .filter(group => namesMatch(group.title, album))
+    .sort((a, b) => Number(norm(b.title) === wanted) - Number(norm(a.title) === wanted));
+
+  for (const group of groups.slice(0, 3)) {
+    const url = `https://coverartarchive.org/release-group/${group.id}/front-250`;
+    if (await archiveHasCover(url)) return url;
+  }
+  return null;
+}
+
+const WIKI_MUSIC_RE = {
+  en: /\b(singer|band|musician|rapper|duo|group|dj|producer|composer|songwriter|vocalist|guitarist|pianist|trio)\b/,
+  ja: /(歌手|シンガー|ミュージシャン|バンド|グループ|ユニット|作曲家|ラッパー|アーティスト|音楽家|ボーカリスト|ギタリスト|ピアニスト)/
+};
+
+// Só aceita páginas que descrevem músico/banda, para não pegar homônimos nem desambiguações.
+async function wikipediaThumb(lang, title) {
   let data;
   try {
-    data = await getJson(`https://en.wikipedia.org/api/rest_v1/page/summary/${title}`);
+    data = await getJson(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(String(title).replace(/ /g, '_'))}`);
   } catch (error) {
     if (String(error?.message).includes('HTTP 404')) return null; // página inexistente não é falha
     throw error;
   }
   if (data?.type !== 'standard') return null;
   const text = `${data.description || ''} ${data.extract || ''}`.toLowerCase();
-  const isMusic = /\b(singer|band|musician|rapper|duo|group|dj|producer|composer|songwriter|vocalist|guitarist|pianist|trio)\b/.test(text);
-  return isMusic ? (data.thumbnail?.source || null) : null;
+  return WIKI_MUSIC_RE[lang].test(text) ? (data.thumbnail?.source || null) : null;
+}
+
+async function coverFromWikipedia({ type, artist }) {
+  if (type !== 'artist') return null;
+  // Nome em japonês: Wikipédia japonesa primeiro; os demais: inglesa primeiro.
+  const order = hasCjk(artist) ? ['ja', 'en'] : ['en', 'ja'];
+  for (const lang of order) {
+    if (lang === 'ja' && !hasCjk(artist)) continue; // título em romaji não existe na ja.wikipedia
+    const url = await wikipediaThumb(lang, artist);
+    if (url) return url;
+  }
+  return null;
+}
+
+// Artista conhecido por outro nome (kanji ↔ romaji): usa os aliases do MusicBrainz
+// para procurar a foto na Deezer e na Wikipédia sob o outro nome.
+async function coverFromArtistAliases({ type, artist }) {
+  if (type !== 'artist') return null;
+  const info = await musicBrainzArtist(artist);
+  if (!info) return null;
+  const others = info.names.filter(name => norm(name) !== norm(artist)).slice(0, 3);
+
+  for (const name of others) {
+    const results = await deezerSearch('artist', stripQuotes(name));
+    const hit = results.find(item => info.names.some(known => norm(known) === norm(item.name)));
+    const picture = hit?.picture_big || hit?.picture_xl || hit?.picture_medium;
+    if (picture) return picture;
+  }
+  for (const name of others.filter(hasCjk)) {
+    const url = await wikipediaThumb('ja', name);
+    if (url) return url;
+  }
+  return null;
 }
 
 async function coverFromSpotify(env, { type, artist, album, track }) {
@@ -468,7 +571,9 @@ async function resolveCover(env, request) {
   const providers = [
     coverFromDeezer,
     coverFromItunes,
+    coverFromMusicBrainz,
     coverFromWikipedia,
+    coverFromArtistAliases,
     details => coverFromSpotify(env, details)
   ];
 
