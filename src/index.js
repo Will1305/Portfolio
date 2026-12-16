@@ -2,13 +2,14 @@
  * Cloudflare Worker + Static Assets
  *
  * Rotas da API:
- *  - /api/music   → artistas e álbuns mais ouvidos do mês + reproduções recentes (ListenBrainz)
+ *  - /api/music   → artistas e álbuns mais ouvidos do mês (ListenBrainz)
+ *  - /api/recent  → músicas recentes + "tocando agora" (a página consulta a cada ~60 s)
  *  - /api/cover   → resolve capa de álbum/música e foto de artista (CAA → Deezer → iTunes → Wikipédia → Spotify)
  *  - /api/spotify → busca no Spotify (opcional; só funciona se os secrets existirem)
  *
  * Variáveis opcionais do Worker:
  *  - LISTENBRAINZ_USER                          (padrão: DEFAULT_LISTENBRAINZ_USER)
- *  - SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET  (apenas como última fonte de capas)
+ *  - SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET  (link direto da faixa e última fonte de capas)
  */
 
 const LISTENBRAINZ_API_URL = 'https://api.listenbrainz.org/1';
@@ -21,6 +22,9 @@ const FALLBACK_LISTENS = 200;    // amostra usada se o ListenBrainz ainda não c
 const MIN_MONTH_ITEMS = 3;       // abaixo disso (início do mês) completa com o mês anterior
 
 const MUSIC_CACHE_MS = 5 * 60 * 1000;
+const RECENT_CACHE_MS = 30 * 1000;
+const NOW_PLAYING_DEDUPE_S = 10 * 60; // mesma faixa já registrada há menos disso = mesma reprodução
+const SPOTIFY_LINK_HIT_MS = 24 * 60 * 60 * 1000;
 const COVER_HIT_CACHE_MS = 6 * 60 * 60 * 1000;
 const COVER_MISS_CACHE_MS = 30 * 60 * 1000;
 
@@ -230,10 +234,9 @@ async function handleMusic(request, env) {
   const cached = memoGet(cacheKey);
   if (cached) return jsonResponse(cached, 200, 'public, max-age=300');
 
-  const [artistStats, albumStats, recentResult] = await Promise.allSettled([
+  const [artistStats, albumStats] = await Promise.allSettled([
     loadMonthlyStats(user, 'artists'),
-    loadMonthlyStats(user, 'releases'),
-    loadListens(user, RECENT_COUNT)
+    loadMonthlyStats(user, 'releases')
   ]);
 
   const artists = {
@@ -251,10 +254,6 @@ async function handleMusic(request, env) {
     })),
     error: albumStats.status === 'rejected' ? describeError(albumStats.reason) : (albumStats.value?.error ? describeError(albumStats.value.error) : null)
   };
-  const recent = {
-    items: recentResult.status === 'fulfilled' ? recentResult.value.map(mapListen) : [],
-    error: recentResult.status === 'rejected' ? describeError(recentResult.reason) : null
-  };
 
   // Estatísticas ainda não calculadas (conta nova / importação em andamento):
   // monta o ranking com as reproduções mais recentes para a página nunca ficar vazia.
@@ -268,16 +267,13 @@ async function handleMusic(request, env) {
       if (!albums.items.length && aggregated.albums.length) {
         Object.assign(albums, { range: 'recent', sample: sample.length, items: aggregated.albums, error: null });
       }
-      if (!recent.items.length && sample.length) {
-        Object.assign(recent, { items: sample.slice(0, RECENT_COUNT).map(mapListen), error: null });
-      }
     } catch (error) {
       console.error('Falha ao montar ranking a partir das reproduções recentes:', error);
     }
   }
 
-  const payload = { generatedAt: Math.floor(Date.now() / 1000), artists, albums, recent };
-  const hasData = artists.items.length || albums.items.length || recent.items.length;
+  const payload = { generatedAt: Math.floor(Date.now() / 1000), artists, albums };
+  const hasData = artists.items.length || albums.items.length;
   if (hasData) memoSet(cacheKey, payload, MUSIC_CACHE_MS);
   return jsonResponse(payload, 200, hasData ? 'public, max-age=300' : 'no-store');
 }
@@ -532,12 +528,87 @@ async function handleCover(request, env) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Músicas recentes + "tocando agora"                                  */
+/* ------------------------------------------------------------------ */
+
+async function loadPlayingNow(user) {
+  const data = await listenBrainzGet(`/user/${encodeURIComponent(user)}/playing-now`);
+  const listen = data?.payload?.listens?.[0];
+  return listen?.track_metadata?.track_name ? { ...mapListen(listen), nowPlaying: true } : null;
+}
+
+// Link exato da faixa no Spotify (só com secrets configurados). Sem resultado, o
+// navegador usa a busca do Spotify como antes.
+async function spotifyTrackUrl(env, { track, artist }) {
+  if (!spotifyConfigured(env) || !track || !artist) return null;
+  const key = `splink:${norm(artist)}|${norm(track)}`;
+  const cached = memoGet(key);
+  if (cached !== undefined) return cached.url;
+
+  try {
+    const item = await spotifyFirstItem(env, 'track', `track:"${stripQuotes(track)}" artist:"${stripQuotes(artist)}"`);
+    const matches = item && (item.artists || []).some(entry => namesMatch(entry.name, artist));
+    const url = matches ? (item.external_urls?.spotify || null) : null;
+    memoSet(key, { url }, url ? SPOTIFY_LINK_HIT_MS : COVER_MISS_CACHE_MS);
+    return url;
+  } catch (error) {
+    console.warn('Link do Spotify indisponível:', error?.message || error);
+    return null; // falha temporária: não guarda no cache
+  }
+}
+
+async function handleRecent(request, env) {
+  if (request.method !== 'GET') {
+    return jsonResponse({ error: 'Método HTTP não permitido.' }, 405);
+  }
+
+  const user = listenBrainzUser(env);
+  const cacheKey = `recent:${user}`;
+  const cached = memoGet(cacheKey);
+  if (cached) return jsonResponse(cached, 200, 'public, max-age=30');
+
+  const [listensResult, nowResult] = await Promise.allSettled([
+    loadListens(user, RECENT_COUNT),
+    loadPlayingNow(user)
+  ]);
+
+  if (listensResult.status === 'rejected' && nowResult.status !== 'fulfilled') {
+    return jsonResponse({ items: [], error: describeError(listensResult.reason) });
+  }
+
+  let items = listensResult.status === 'fulfilled' ? listensResult.value.map(mapListen) : [];
+  const nowPlaying = nowResult.status === 'fulfilled' ? nowResult.value : null;
+
+  if (nowPlaying) {
+    // O ListenBrainz registra a faixa no meio da reprodução: evita mostrar a mesma duas vezes.
+    const [latest] = items;
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    const sameTrack = latest && norm(latest.track) === norm(nowPlaying.track) && norm(latest.artist) === norm(nowPlaying.artist);
+    if (sameTrack && nowSeconds - (latest.listenedAt || 0) < NOW_PLAYING_DEDUPE_S) items = items.slice(1);
+    items = [nowPlaying, ...items].slice(0, RECENT_COUNT);
+  }
+
+  await Promise.all(items.map(async item => {
+    item.spotifyUrl = await spotifyTrackUrl(env, item);
+  }));
+
+  const payload = {
+    generatedAt: Math.floor(Date.now() / 1000),
+    items,
+    error: items.length ? null : (listensResult.status === 'rejected' ? describeError(listensResult.reason) : null)
+  };
+  if (items.length) memoSet(cacheKey, payload, RECENT_CACHE_MS);
+  return jsonResponse(payload, 200, items.length ? 'public, max-age=30' : 'no-store');
+}
+
+/* ------------------------------------------------------------------ */
 
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
 
     if (pathname === '/api/music') return handleMusic(request, env);
+    if (pathname === '/api/recent') return handleRecent(request, env);
     if (pathname === '/api/cover') return handleCover(request, env);
     if (pathname === '/api/spotify') return handleSpotify(request, env);
 

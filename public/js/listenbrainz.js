@@ -1,9 +1,13 @@
 /**
  * Minha Essência — ListenBrainz
- * Artistas e álbuns mais ouvidos do mês + reproduções recentes vêm de /api/music.
- * Capas e fotos de artistas são resolvidas pelo Worker em /api/cover.
+ * - Artistas e álbuns mais ouvidos do mês: /api/music (carrega ao abrir a página).
+ * - Músicas recentes + "tocando agora": /api/recent (atualiza sozinho a cada 60 s
+ *   enquanto a aba estiver visível).
+ * - Capas e fotos de artistas são resolvidas pelo Worker em /api/cover.
  */
 const MUSIC_ENDPOINT = '/api/music';
+const RECENT_ENDPOINT = '/api/recent';
+const REFRESH_INTERVAL_MS = 60 * 1000;
 const COVER_ENDPOINT = '/api/cover';
 
 function filterMusicSection(type, btnElement) {
@@ -137,50 +141,105 @@ function formatListenDate(timestamp) {
   }).format(new Date(Number(timestamp) * 1000));
 }
 
+let recentSignature = '';
+
+function recentRowMarkup(item, index) {
+  const track = item.track || 'Faixa sem título';
+  const artist = item.artist || 'Artista desconhecido';
+  const album = item.album || '';
+  const lookup = coverEndpoint(album
+    ? { type: 'track', artist, album, track }
+    : { type: 'track', artist, track });
+  const href = item.spotifyUrl || spotifySearch(`${track} ${artist}`);
+  const title = item.spotifyUrl ? `Abrir ${track} no Spotify` : `Buscar ${track} no Spotify`;
+  const indexCell = item.nowPlaying
+    ? '<div class="recent-index" aria-hidden="true"><i class="fas fa-play"></i></div>'
+    : `<div class="recent-index">${String(index + 1).padStart(2, '0')}</div>`;
+  const meta = item.nowPlaying
+    ? '<span class="now-playing-pill"><i class="fas fa-signal" aria-hidden="true"></i> Tocando agora</span>'
+    : `<time><i class="far fa-clock"></i> ${formatListenDate(item.listenedAt)}</time>`;
+  return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="music-list-item${item.nowPlaying ? ' is-now-playing' : ''}" title="${escapeHtml(title)}">
+    ${indexCell}
+    ${imageMarkup({ direct: item.image, lookup, alt: `Capa de ${track}`, className: 'music-list-img', icon: 'music' })}
+    <div class="music-list-details"><div class="music-list-title">${escapeHtml(track)}</div><div class="music-list-artist">${escapeHtml(artist)}</div>${album ? `<div class="music-list-album">${escapeHtml(album)}</div>` : ''}</div>
+    <div class="music-list-meta">${meta}<i class="fab fa-spotify spotify-icon" aria-hidden="true"></i></div></a>`;
+}
+
 function renderRecent(section) {
   const container = document.getElementById('recent-tracks');
   if (!section?.items?.length) {
+    recentSignature = '';
     showMessage(container, section?.error || 'Nenhuma reprodução recente encontrada.');
     return;
   }
-  container.innerHTML = section.items.map((item, index) => {
-    const track = item.track || 'Faixa sem título';
-    const artist = item.artist || 'Artista desconhecido';
-    const album = item.album || '';
-    const lookup = coverEndpoint(album
-      ? { type: 'track', artist, album, track }
-      : { type: 'track', artist, track });
-    return `<a href="${spotifySearch(`${track} ${artist}`)}" target="_blank" rel="noopener noreferrer" class="music-list-item" title="Buscar ${escapeHtml(track)} no Spotify">
-      <div class="recent-index">${String(index + 1).padStart(2, '0')}</div>
-      ${imageMarkup({ direct: item.image, lookup, alt: `Capa de ${track}`, className: 'music-list-img', icon: 'music' })}
-      <div class="music-list-details"><div class="music-list-title">${escapeHtml(track)}</div><div class="music-list-artist">${escapeHtml(artist)}</div>${album ? `<div class="music-list-album">${escapeHtml(album)}</div>` : ''}</div>
-      <div class="music-list-meta"><time><i class="far fa-clock"></i> ${formatListenDate(item.listenedAt)}</time><i class="fab fa-spotify spotify-icon" aria-hidden="true"></i></div></a>`;
-  }).join('');
+  // Só redesenha se algo mudou: evita piscar as capas a cada atualização automática.
+  const signature = JSON.stringify(section.items.map(item => [item.track, item.artist, item.listenedAt, Boolean(item.nowPlaying), item.spotifyUrl || '']));
+  if (signature === recentSignature) return;
+  recentSignature = signature;
+  const offset = section.items[0]?.nowPlaying ? 1 : 0; // "tocando agora" não entra na numeração
+  container.innerHTML = section.items.map((item, index) => recentRowMarkup(item, index - offset)).join('');
+}
+
+async function fetchJson(url) {
+  const response = await fetch(url, { headers: { Accept: 'application/json' } });
+  const text = await response.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('A resposta do servidor não é válida. Verifique se o Worker foi publicado no Cloudflare.');
+  }
+  if (!response.ok || (data?.error && !data.items && !data.artists)) throw new Error(data?.error || `Erro HTTP ${response.status}`);
+  return data;
 }
 
 async function loadMusic() {
   try {
-    const response = await fetch(MUSIC_ENDPOINT, { headers: { Accept: 'application/json' } });
-    const text = await response.text();
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      throw new Error('A resposta do servidor não é válida. Verifique se o Worker foi publicado no Cloudflare.');
-    }
-    if (!response.ok || data?.error) throw new Error(data?.error || `Erro HTTP ${response.status}`);
-
+    const data = await fetchJson(MUSIC_ENDPOINT);
     renderArtists(data.artists);
     renderAlbums(data.albums);
-    renderRecent(data.recent);
   } catch (error) {
-    console.error('Erro ao carregar dados do ListenBrainz:', error);
+    console.error('Erro ao carregar rankings do ListenBrainz:', error);
     const message = error.message || 'Não foi possível sincronizar com o ListenBrainz agora.';
-    ['top-artists', 'top-albums', 'recent-tracks'].forEach(id => {
+    ['top-artists', 'top-albums'].forEach(id => {
       const container = document.getElementById(id);
       if (container) showMessage(container, message);
     });
   }
 }
 
-document.addEventListener('DOMContentLoaded', loadMusic);
+let lastRecentLoad = 0;
+let recentLoading = false;
+
+async function loadRecent({ silent = false } = {}) {
+  if (recentLoading) return;
+  recentLoading = true;
+  try {
+    renderRecent(await fetchJson(RECENT_ENDPOINT));
+    lastRecentLoad = Date.now();
+  } catch (error) {
+    console.error('Erro ao carregar músicas recentes do ListenBrainz:', error);
+    // Em atualizações automáticas, mantém a lista que já está na tela.
+    if (!silent || !recentSignature) {
+      showMessage(document.getElementById('recent-tracks'), error.message || 'Não foi possível sincronizar as músicas recentes.');
+    }
+  } finally {
+    recentLoading = false;
+  }
+}
+
+function startAutoRefresh() {
+  setInterval(() => {
+    if (!document.hidden) loadRecent({ silent: true });
+  }, REFRESH_INTERVAL_MS);
+  // Ao voltar para a aba depois de um tempo, atualiza na hora.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - lastRecentLoad >= REFRESH_INTERVAL_MS) loadRecent({ silent: true });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadMusic();
+  loadRecent();
+  startAutoRefresh();
+});
