@@ -1,0 +1,64 @@
+/* Minha Essência — dados do ListenBrainz */
+.music-source-note {
+  max-width: 760px;
+  margin: 4px auto 0 !important;
+  color: #8fa4bd;
+  font-size: .84rem;
+  line-height: 1.5;
+  text-align: center !important;
+}
+.music-source-note a { color: #eb743b; font-weight: 800; }
+
+.music-section { margin-top: 46px; }
+.music-section-title { margin: 0 0 6px; }
+.music-section-note {
+  margin: 0 0 22px !important;
+  color: #8fa4bd;
+  font-size: .8rem;
+  letter-spacing: .05em;
+  text-align: center !important;
+}
+.music-section-note[hidden] { display: none; }
+
+.music-card { position: relative; }
+.music-rank {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 2;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(2, 12, 27, .72);
+  color: #cfe3f5;
+  font: 800 .68rem "Courier New", monospace;
+  letter-spacing: .08em;
+}
+
+.music-image-empty {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 210, 255, .08);
+  color: #62b7d4;
+}
+.music-card-img.music-image-empty { font-size: 2.4rem; }
+.music-list-img.music-image-empty { font-size: 1.5rem; }
+
+.spotify-icon { color: #1ed760; }
+
+.loading-text {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 28px 12px;
+  color: #8fa4bd;
+  text-align: center !important;
+}
+.loading-text.is-error { color: #ffb36b; }
+
+.music-list { max-width: 1040px; margin-inline: auto; }
+
+@media (max-width: 600px) {
+  .music-section { margin-top: 36px; }
+  .music-rank { top: 8px; left: 8px; }
+}
